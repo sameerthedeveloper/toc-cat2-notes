@@ -1,5 +1,5 @@
 /* Semester-end additions: Module I, Module II, the regular-expression chapters of Module III and a revision appendix.
-   Worked examples and interactive labs only on the high-weight topics; the others carry concept and exam answers. */
+   Worked examples only on the high-weight topics; the others carry concept and exam answers. */
 const Q = (m, q, a) => ({ m, q, a });
 
 const HIER = `<svg class="net" viewBox="0 0 560 230" width="560" role="img" aria-label="Chomsky hierarchy">
@@ -181,7 +181,6 @@ export const T2 = [
 <tr><td>* q₂</td><td>q₁</td><td>q₀</td><td>last two symbols were 01</td></tr></table>
 <pre>δ̂(q₀, 1101):  q₀ -1→ q₀ -1→ q₀ -0→ q₁ -1→ q₂ ∈ F   accepted
 δ̂(q₀, 0110):  q₀ -0→ q₁ -1→ q₂ -1→ q₀ -0→ q₁ ∉ F   rejected</pre>
-<div data-w="fa:dfa01"></div>
 <h2>Design method</h2>
 <ol><li>Decide what each state must remember (last symbols seen, count mod k, remainder).</li><li>Write the start state and fill in one move per symbol, adding states as needed.</li><li>Add a dead (trap) state for impossible prefixes so the function is total.</li><li>Mark final states, then test two accepted and two rejected strings.</li></ol>
 <p>Other standard problems: binary numbers divisible by 3 (state = remainder, δ(r, b) = (2r + b) mod 3), even number of 0s and 1s (four states EE, EO, OE, OO), strings starting with a given prefix (needs a dead state). Load them in the lab above.</p>`,
@@ -202,7 +201,6 @@ export const T2 = [
 <p>q₀ loops on 0 and 1 and also guesses that the final 01 starts: q₀ —0→ q₁ —1→ q₂ (final).</p>
 <pre>δ̂(q₀, 00101):  {q₀} -0→ {q₀,q₁} -0→ {q₀,q₁} -1→ {q₀,q₂} -0→ {q₀,q₁} -1→ {q₀,q₂}
 contains q₂, so 00101 is accepted</pre>
-<div data-w="fa:nfa01"></div>
 <h2>DFA versus NFA</h2>
 <table><tr><th></th><th>DFA</th><th>NFA</th></tr>
 <tr><td>Moves per state and symbol</td><td>Exactly one</td><td>Zero, one or many</td></tr>
@@ -232,8 +230,8 @@ Removing ε:  δ′(q, a) = ECLOSE(δ(ECLOSE(q), a))
   q₁: a → ∅            b → {q₁,q₂}   c → {q₂}
   q₂: a → ∅            b → ∅         c → {q₂}
 Final states: every q whose ECLOSE contains q₂, so q₀, q₁ and q₂.</pre>
-<div data-w="fa:enfa"></div>
-<p><b>To a DFA directly:</b> the start state is ECLOSE(q₀), and each move is ECLOSE of the union of the moves; the table appears under the lab.</p>`,
+<p><b>To a DFA directly:</b> the start state is ECLOSE(q₀), and each move is ECLOSE of the union of the moves; for a*b*c*:</p>
+<table><tr><th>DFA state</th><th>a</th><th>b</th><th>c</th></tr><tr><td>→* {q₀,q₁,q₂}</td><td>{q₀,q₁,q₂}</td><td>{q₁,q₂}</td><td>{q₂}</td></tr><tr><td>* {q₁,q₂}</td><td>∅</td><td>{q₁,q₂}</td><td>{q₂}</td></tr><tr><td>* {q₂}</td><td>∅</td><td>∅</td><td>{q₂}</td></tr><tr><td>∅</td><td>∅</td><td>∅</td><td>∅</td></tr></table>`,
     qa: [
       Q(2, 'Define ε-closure.', 'ECLOSE(q) is the set of states reachable from q using only ε-transitions, including q itself.'),
       Q(5, 'Explain how an ε-NFA is converted to an NFA.', 'Compute ECLOSE of each state; δ′(q, a) = ECLOSE(δ(ECLOSE(q), a)); a state is final if its closure contains a final state; work the a*b*c* example.'),
@@ -254,7 +252,6 @@ Final states: every q whose ECLOSE contains q₂, so q₀, q₁ and q₂.</pre>
 <tr><td>{q₀,q₁}</td><td>{q₀,q₁}</td><td>{q₀,q₂}</td></tr>
 <tr><td>* {q₀,q₂}</td><td>{q₀,q₁}</td><td>{q₀}</td></tr></table>
 <p>Three reachable states out of 2³ = 8. Renaming them A, B, C gives exactly the DFA of the DFA topic.</p>
-<div data-w="fa:third"></div>
 <p>The "third symbol from the end is 1" NFA has 4 states but its DFA needs 8: the 2ⁿ blow-up is real.</p>
 <h2>Equivalence of two finite automata</h2>
 <p>Two automata are equivalent if they accept the same language. Test: build the pair table starting from (start₁, start₂); for each symbol follow both machines. If some reachable pair has one final and one non-final state, they are <b>not</b> equivalent; otherwise they are. The same idea, the <b>table-filling algorithm</b>, finds equivalent states and minimises a DFA: mark pairs (final, non-final), then repeatedly mark (p, q) if some symbol leads to a marked pair; unmarked pairs can be merged.</p>`,
@@ -279,7 +276,6 @@ export const T3RE = [
 <tr><td>Ends in 01</td><td>(0+1)*01</td></tr><tr><td>Exactly one 1</td><td>0*10*</td></tr>
 <tr><td>Contains 00</td><td>(0+1)*00(0+1)*</td></tr><tr><td>Even length</td><td>((0+1)(0+1))*</td></tr>
 <tr><td>No two consecutive 1s</td><td>(0+10)*(ε+1)</td></tr><tr><td>Starts and ends with the same symbol</td><td>0(0+1)*0 + 1(0+1)*1 + 0 + 1</td></tr></table>
-<div data-w="re"></div>
 <h2>Identities</h2>
 <p>∅ + R = R · ∅R = R∅ = ∅ · εR = Rε = R · ε* = ε · ∅* = ε · R + R = R · R*R* = R* · (R*)* = R* · RR* = R*R = R⁺ · (P + Q)* = (P*Q*)*.</p>
 <p><b>Arden's theorem.</b> If P and Q are regular expressions and ε ∉ L(P), the equation R = Q + RP has the unique solution <b>R = QP*</b>. It is used to turn a finite automaton into a regular expression by solving its state equations.</p>`,

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MODS } from '../data/content.js';
 import { PAPER } from '../data/paper.js';
+import { SEM } from '../data/sem.js';
 import { YT } from '../data/videos.js';
 import { HOME_ORDER, T } from '../lib.js';
 import Html from './Html.jsx';
@@ -13,7 +14,7 @@ const btnLink = { textDecoration: 'none' };
 const PLAN = [
   ['2026-12-07', '7 Dec', 'Modules I and II', 'Proofs, induction, DFA, NFA, ε-NFA, subset construction', 'm1-1'],
   ['2026-12-08', '8 Dec', 'Modules III and IV', 'Regular expressions, conversions, pumping lemma, CFG, CNF, GNF', 'm3-0'],
-  ['2026-12-09', '9 Dec', 'Module V and full revision', 'PDA, CFG ↔ PDA, DPDA, Turing machines, then the appendix', 'm5-1'],
+  ['2026-12-09', '9 Dec', 'Module V and full revision', 'PDA, CFG ↔ PDA, DPDA, Turing machines, then write out the Dec 2025 paper', 'm5-1'],
   ['2026-12-10', '10 Dec', 'Exam day', 'Formulas and definitions from the appendix only. Eat, sleep, go.', 'apx'],
 ];
 const DRILL = [
@@ -36,6 +37,7 @@ export function Home({ done = new Set() }) {
         <div className="meta"><span className="pill f">CSD 3101</span><span className="pill">Semester V</span><span className="pill">Exam · 10 Dec 2026</span></div>
         <h1>Theory of Computation: semester-end notes</h1>
         <p>All five modules, {T.length - 1} topics plus a revision appendix. Definitions you can reproduce, solved problems on the topics that carry the marks, simulators you can poke, and Neso Academy and 4G Silver Academy lessons on every page.</p>
+        <div className="row"><a className="btn pri" href="#sem" style={btnLink}>Open last year’s semester paper, solved</a></div>
       </div>
       <HeroTape />
 
@@ -122,29 +124,50 @@ export function Topic({ t, done, onToggleDone, onPractice }) {
   );
 }
 
-export function PaperView() {
+function PaperBody({ paper, pre }) {
   return (
     <>
-      <div className="meta"><span className="pill f">CAT-2 · Oct 2025</span><span className="pill">CSD 3101 · 50 marks · 90 min</span></div>
-      <h1>Last year’s paper with full answers</h1>
-      <p>Every question from the paper you uploaded, solved the way you should write it. Questions marked OR are alternatives: you answer one of each pair.</p>
-      <div className="tip"><b>What it tells you.</b> The paper tests: pumping lemma (regular), GNF, CNF, unambiguous grammar, CFG design, properties of regular languages, CFL pumping lemma, PDA and Turing machine. These are the same topics ranked “very high” in the notes. Expect the same pattern tomorrow with different grammars and languages.</div>
       <ol className="order">
-        {PAPER.flatMap((p) => p.qs).map((q) => (
-          <li key={q.n}><a href={'#' + qid(q.n)}>Q{q.n}</a><span className="pill pr">{q.m} marks</span></li>
+        {paper.flatMap((p) => p.qs).map((q) => (
+          <li key={q.n}><a href={'#' + qid(pre + q.n)}>Q{q.n}</a><span className="pill pr">{q.m} marks</span></li>
         ))}
       </ol>
-      {PAPER.map((p) => (
+      {paper.map((p) => (
         <div key={p.part} style={{ display: 'contents' }}>
           <h2>{p.part}</h2>
           {p.qs.map((q) => (
-            <details key={q.n} className="qa" id={qid(q.n)} open>
+            <details key={q.n} className="qa" id={qid(pre + q.n)} open>
               <summary><span className="mk">Q{q.n} · {q.m}</span><span dangerouslySetInnerHTML={{ __html: q.q }} /></summary>
               <div className="ans"><Html html={q.a} /></div>
             </details>
           ))}
         </div>
       ))}
+    </>
+  );
+}
+
+export function SemView() {
+  return (
+    <>
+      <div className="meta"><span className="pill f">Semester end · Dec 2025</span><span className="pill">CSD 3101 · 100 marks · 3 hours</span></div>
+      <h1>Last year’s semester paper, solved</h1>
+      <p>The 2 December 2025 paper, every question answered the way you should write it. In Parts B and C you answer one of each OR pair.</p>
+      <div className="tip"><b>What it tells you.</b> Every module is tested. Part A is ten definitions, one per course outcome. Part B repeats the classics: induction proofs, DFA and NFA design, subset construction, Arden’s theorem, Thompson’s construction, pumping lemmas, ambiguity and GNF. Part C is a PDA or a Turing machine with a full trace. Practise one of each.</div>
+      <div className="tip"><b>Two printing errors to note in the exam.</b> Q14a(ii) asks for aabab, but the grammar only makes aⁿb, so say it cannot be derived and prove ambiguity with aab. Q12b’s figure is read as written in the answer; state your reading.</div>
+      <PaperBody paper={SEM} pre="s" />
+    </>
+  );
+}
+
+export function PaperView() {
+  return (
+    <>
+      <div className="meta"><span className="pill f">CAT-2 · Oct 2025</span><span className="pill">CSD 3101 · 50 marks · 90 min</span></div>
+      <h1>CAT-2 paper with full answers</h1>
+      <p>The October 2025 CAT-2 paper (Modules III to V). Questions marked OR are alternatives: you answer one of each pair.</p>
+      <div className="tip"><b>What it tells you.</b> The paper tests: pumping lemma (regular), GNF, CNF, unambiguous grammar, CFG design, properties of regular languages, CFL pumping lemma, PDA and Turing machine. These are the same topics ranked “very high” in the notes.</div>
+      <PaperBody paper={PAPER} pre="" />
     </>
   );
 }
@@ -177,6 +200,7 @@ export function AllView() {
           <hr className="rule" />
         </section>
       ))}
+      <section style={{ marginTop: '3.5em' }}><SemView /></section>
       <section style={{ marginTop: '3.5em' }}><PaperView /></section>
     </>
   );

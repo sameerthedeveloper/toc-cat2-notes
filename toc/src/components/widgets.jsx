@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { G4_CH, NESO_PL, NOEMBED, V, YT } from '../data/videos.js';
 import { PDAS, PLL, TMS, TREES, AMB, pdaRun, plSplits, tmInit, tmStep, treeSVG } from '../engines.js';
 import { reduceMotion } from '../lib.js';
-import { FAS, faText, parseFA, removeEps, reToJs, run as faRun, setName, subset } from '../fa.js';
 
 /* ---------- video lessons: Neso Academy first, 4G Silver Academy (Tamil) second ---------- */
 export function Vids({ id }) {
@@ -378,92 +377,3 @@ export function HeroTape() {
 }
 
 
-/* ---------- finite automata lab: run strings, ε-closure, subset construction ---------- */
-
-export function FaLab({ preset = 'dfa01' }) {
-  const p0 = FAS[preset] || FAS.dfa01;
-  const [kind, setKind] = useState(p0.kind);
-  const [text, setText] = useState(faText(p0));
-  const [start, setStart] = useState(p0.start);
-  const [fin, setFin] = useState(p0.final.join(' '));
-  const [w, setW] = useState(p0.tests[0] || '');
-  const load = (k) => { const m = FAS[k]; setKind(m.kind); setText(faText(m)); setStart(m.start); setFin(m.final.join(' ')); setW(m.tests[0] || ''); };
-  let m = null, err = null;
-  try { m = parseFA(text, kind, start, fin); } catch (e) { err = e.message; }
-  let r = null, rerr = null;
-  if (m) { try { r = faRun(m, w); } catch (e) { rerr = e.message; } }
-  const sub = m && kind !== 'DFA' ? subset(m) : null;
-  const noE = m && kind === 'ε-NFA' ? removeEps(m) : null;
-  return (
-    <div className="wg">
-      <h4>Finite automaton lab</h4>
-      <div className="row">
-        <label>Load<select value="" onChange={(e) => e.target.value && load(e.target.value)}><option value="">choose a machine…</option>{Object.entries(FAS).map(([k, v]) => <option key={k} value={k}>{v.title}</option>)}</select></label>
-      </div>
-      <div className="row">
-        <label>Kind<select value={kind} onChange={(e) => setKind(e.target.value)}><option>DFA</option><option>NFA</option><option>ε-NFA</option></select></label>
-        <label>Start<input type="text" value={start} style={{ width: 60, minWidth: 60, flex: 'none' }} onChange={(e) => setStart(e.target.value)} /></label>
-        <label>Final states<input type="text" value={fin} style={{ width: 110, minWidth: 110, flex: 'none' }} onChange={(e) => setFin(e.target.value)} /></label>
-      </div>
-      <label className="mini" style={{ display: 'block' }}>Transitions, one per line: from symbol to (use ε or eps for an ε move)
-        <textarea rows={6} value={text} onChange={(e) => setText(e.target.value)} style={{ width: '100%' }} /></label>
-      {err && <span className="verdict bad">{err}</span>}
-      {m && (
-        <>
-          <div className="row">
-            <label style={{ flex: 1 }}>Input string<input type="text" value={w} onChange={(e) => setW(e.target.value.trim())} /></label>
-            {FAS[preset] && FAS[preset].tests.map((t) => <button key={t} className="btn sm" type="button" onClick={() => setW(t)}>{t || 'ε'}</button>)}
-          </div>
-          {rerr && <span className="verdict bad">{rerr}</span>}
-          {r && (
-            <>
-              <pre>{r.trace.map((t, i) => (i === 0 ? `start${kind === 'ε-NFA' ? ' (ECLOSE)' : ''}: ${kind === 'DFA' ? t.set[0] : setName(t.set)}` : `read ${t.sym}  →  ${kind === 'DFA' ? (t.set[0] ?? '∅') : setName(t.set)}`)).join('\n')}</pre>
-              <span className={'verdict ' + (r.accept ? 'ok' : 'bad')}>{r.accept ? `"${w || 'ε'}" is accepted: the last ${kind === 'DFA' ? 'state is' : 'set contains'} a final state.` : `"${w || 'ε'}" is rejected.`}</span>
-            </>
-          )}
-          {noE && (
-            <>
-              <h4 style={{ marginTop: 14 }}>ε-closures and the equivalent NFA</h4>
-              <div className="tt"><table>
-                <thead><tr><th>q</th><th>ECLOSE(q)</th>{m.sigma.map((a) => <th key={a}>δ′(q, {a})</th>)}</tr></thead>
-                <tbody>{noE.map((x) => <tr key={x.q}><td>{x.final ? '*' : ''}{x.q === m.start ? '→' : ''}{x.q}</td><td>{setName(x.E)}</td>{m.sigma.map((a) => <td key={a}>{setName(x.to[a])}</td>)}</tr>)}</tbody>
-              </table></div>
-              <p className="mini">δ′(q, a) = ECLOSE(δ(ECLOSE(q), a)). A state is final (*) if its ε-closure contains a final state.</p>
-            </>
-          )}
-          {sub && (
-            <>
-              <h4 style={{ marginTop: 14 }}>Subset construction: the equivalent DFA</h4>
-              <div className="tt"><table>
-                <thead><tr><th>DFA state</th>{m.sigma.map((a) => <th key={a}>{a}</th>)}</tr></thead>
-                <tbody>{sub.rows.map((row, i) => <tr key={i}><td>{row.final ? '*' : ''}{i === 0 ? '→' : ''}{setName(row.S)}</td>{m.sigma.map((a) => <td key={a}>{setName(row.to[a])}</td>)}</tr>)}</tbody>
-              </table></div>
-              <p className="mini">{sub.rows.length} reachable DFA states (out of at most 2^{m.states.length} = {2 ** m.states.length}). → marks the start, * a final state: any subset that contains an NFA final state. ∅ is the dead state.</p>
-            </>
-          )}
-        </>
-      )}
-    </div>
-  );
-}
-
-/* ---------- regular expression tester ---------- */
-const RE_PRESETS = [['(0+1)*01', 'ends in 01'], ['0*10*', 'exactly one 1'], ['(0+1)*00(0+1)*', 'contains 00'], ['((0+1)(0+1))*', 'even length'], ['(0+10)*(ε+1)', 'no two consecutive 1s'], ['(a+b)*abb', 'ends in abb']];
-export function ReLab() {
-  const [re, setRe] = useState(RE_PRESETS[0][0]);
-  const [ws, setWs] = useState('01 1101 0110 ε 001');
-  let rx = null, err = null;
-  try { rx = reToJs(re); } catch (e) { err = e.message; }
-  const words = ws.split(/[\s,]+/).filter(Boolean).map((x) => (x === 'ε' ? '' : x));
-  return (
-    <div className="wg">
-      <h4>Regular expression tester</h4>
-      <p className="mini">Textbook notation: + is union, writing side by side is concatenation, * is star, ε is the empty string.</p>
-      <div className="row"><label style={{ flex: 1 }}>Expression<input type="text" value={re} onChange={(e) => setRe(e.target.value)} /></label></div>
-      <div className="row"><span className="mini">Try:</span>{RE_PRESETS.map(([r, l]) => <button key={r} className="btn sm" type="button" onClick={() => setRe(r)}>{l}</button>)}</div>
-      <div className="row"><label style={{ flex: 1 }}>Strings to test (space separated, ε for empty)<input type="text" value={ws} onChange={(e) => setWs(e.target.value)} /></label></div>
-      {err && <span className="verdict bad">{err}</span>}
-      {rx && <pre>{words.map((x) => `${(x || 'ε').padEnd(12)} ${rx.test(x) ? 'in L' : 'not in L'}`).join('\n')}</pre>}
-    </div>
-  );
-}

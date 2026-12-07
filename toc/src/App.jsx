@@ -3,13 +3,13 @@ import { MODS } from './data/content.js';
 import { T, store } from './lib.js';
 import Visits from './components/Visits.jsx';
 import Tutor, { useTutor } from './components/Tutor.jsx';
-import { AllView, Home, PaperView, Topic } from './components/Views.jsx';
+import { AllView, Home, PaperView, SemView, Topic } from './components/Views.jsx';
 import CourseSwitch from './components/CourseSwitch.jsx';
 import { ClockChip, ClockPanel, daysToExam, useStudyClock } from './components/StudyClock.jsx';
 
 const routeOf = () => {
   const id = (location.hash || '#home').slice(1);
-  return id === 'all' || id === 'paper' || T.some((t) => t.id === id) ? id : 'home';
+  return id === 'all' || id === 'paper' || id === 'sem' || T.some((t) => t.id === id) ? id : 'home';
 };
 
 export default function App() {
@@ -90,7 +90,7 @@ export default function App() {
   };
 
   const f = query.trim().toLowerCase();
-  const crumb = cur === 'paper' ? 'Last year paper (Oct 2025)' : cur === 'all' ? 'All notes, one page' : topic ? `${MODS[topic.mod]}  /  ${topic.title}` : 'Semester-end notes';
+  const crumb = cur === 'sem' ? 'Semester paper (Dec 2025)' : cur === 'paper' ? 'CAT-2 paper (Oct 2025)' : cur === 'all' ? 'All notes, one page' : topic ? `${MODS[topic.mod]}  /  ${topic.title}` : 'Semester-end notes';
   const pct = Math.round((done.size / T.length) * 100);
   const sections = Object.keys(MODS)
     .map((m) => [m, T.filter((t) => t.mod === m && (!f || (t.title + ' ' + t.tags + ' ' + t.text).toLowerCase().includes(f)))])
@@ -108,7 +108,8 @@ export default function App() {
           <input ref={search} type="search" placeholder="Search topics and notes" aria-label="Search notes" value={query} onChange={(e) => setQuery(e.target.value)} />
           <nav className="nav">
             <h4>Revision</h4>
-            <a href="#paper" aria-current={cur === 'paper' ? 'page' : undefined}><span className="ck" style={{ borderRadius: 3 }} /><span>Last year paper + answers</span><span className="vh" /></a>
+            <a href="#sem" aria-current={cur === 'sem' ? 'page' : undefined}><span className="ck" style={{ borderRadius: 3 }} /><span>Semester paper Dec 2025, solved</span><span className="vh" /></a>
+            <a href="#paper" aria-current={cur === 'paper' ? 'page' : undefined}><span className="ck" style={{ borderRadius: 3 }} /><span>CAT-2 paper Oct 2025, solved</span></a>
             <a href="#all" aria-current={cur === 'all' ? 'page' : undefined}><span className="ck" style={{ borderRadius: 3 }} /><span>All notes, one page</span></a>
             {sections.map(([m, items]) => (
               <div key={m} style={{ display: 'contents' }}>
@@ -138,7 +139,7 @@ export default function App() {
             <div className="readbar" aria-hidden="true"><i style={{ width: readPct + '%' }} /></div>
           </div>
           <article className="sheet" key={cur}>
-            {cur === 'paper' ? <PaperView /> : cur === 'all' ? <AllView /> : topic ? <Topic t={topic} done={done} onToggleDone={toggleDone} onPractice={tutor.practice} /> : <Home done={done} />}
+            {cur === 'sem' ? <SemView /> : cur === 'paper' ? <PaperView /> : cur === 'all' ? <AllView /> : topic ? <Topic t={topic} done={done} onToggleDone={toggleDone} onPractice={tutor.practice} /> : <Home done={done} />}
           </article>
           <footer className="foot"><Visits site="toc" /></footer>
         </main>
