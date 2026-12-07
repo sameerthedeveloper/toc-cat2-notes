@@ -10,35 +10,71 @@ const Pill = ({ t }) => <span className={'pill pr' + (t.pr === 'Very High' ? ' f
 const qid = (n) => 'q-' + n.replace(/\W/g, '');
 const btnLink = { textDecoration: 'none' };
 
-export function Home() {
+const PLAN = [
+  ['2026-12-07', '7 Dec', 'Modules I and II', 'Proofs, induction, DFA, NFA, ε-NFA, subset construction', 'm1-1'],
+  ['2026-12-08', '8 Dec', 'Modules III and IV', 'Regular expressions, conversions, pumping lemma, CFG, CNF, GNF', 'm3-0'],
+  ['2026-12-09', '9 Dec', 'Module V and full revision', 'PDA, CFG ↔ PDA, DPDA, Turing machines, then the appendix', 'm5-1'],
+  ['2026-12-10', '10 Dec', 'Exam day', 'Formulas and definitions from the appendix only. Eat, sleep, go.', 'apx'],
+];
+const DRILL = [
+  ['I', 'Mathematical induction and formal proofs', 'm1-4'],
+  ['II', 'DFA, NFA, ε-NFA construction and conversions', 'm2-5'],
+  ['III', 'RE construction, state elimination, pumping lemma', 'm3-3'],
+  ['IV', 'CFG construction, derivations, parse trees, CNF, GNF', 'm4-4'],
+  ['V', 'PDA construction, CFG ↔ PDA, Turing machine design', 'm5-5'],
+];
+
+export function Home({ done = new Set() }) {
+  const day = new Date().toISOString().slice(0, 10);
+  const mods = Object.keys(MODS).filter((m) => m !== 'apx').map((m) => {
+    const ts = T.filter((t) => t.mod === m);
+    return { m, ts, n: ts.filter((t) => done.has(t.id)).length, next: ts.find((t) => !done.has(t.id)) || ts[0] };
+  });
   return (
     <>
       <div className="hero">
-        <div className="meta"><span className="pill f">CSD 3101</span><span className="pill">CAT-2</span><span className="pill">Modules III–V</span></div>
-        <h1>Theory of Computation: CAT-2 field notes</h1>
-        <p>Every topic has its Neso Academy lessons embedded. Fifteen topics, worked solutions, simulators for PDAs and Turing machines, and 2-, 5- and 13-mark answers. Everything stays inside the CAT-2 syllabus.</p>
+        <div className="meta"><span className="pill f">CSD 3101</span><span className="pill">Semester V</span><span className="pill">Exam · 10 Dec 2026</span></div>
+        <h1>Theory of Computation: semester-end notes</h1>
+        <p>All five modules, {T.length - 1} topics plus a revision appendix. Definitions you can reproduce, solved problems on the topics that carry the marks, simulators you can poke, and Neso Academy and 4G Silver Academy lessons on every page.</p>
       </div>
       <HeroTape />
-      <h2>Preparation order</h2>
-      <ol className="order">
-        {HOME_ORDER.map((id) => T.find((t) => t.id === id)).map((t) => (
-          <li key={t.id}><a href={'#' + t.id}>{t.title}</a><Pill t={t} /></li>
+
+      <h2>Three days, one plan</h2>
+      <div className="plan">
+        {PLAN.map(([d, lab, what, detail, id]) => (
+          <a key={d} href={'#' + id} className={'planday' + (d === day ? ' today' : d < day ? ' past' : '')} style={btnLink}>
+            <span className="pd">{lab}{d === day ? ' · today' : ''}</span>
+            <b>{what}</b>
+            <span className="pt">{detail}</span>
+          </a>
         ))}
-      </ol>
-      <h2>What to practise</h2>
+      </div>
+      <div className="tip"><b>Study clock.</b> Press the clock in the top bar (or <code>p</code>): 25 minutes of focus, then a 5-minute break with a breathing guide; every fourth break is 15 minutes. It keeps running if you change page or reload.</div>
+
+      <h2>Modules</h2>
+      <div className="modgrid">
+        {mods.map(({ m, ts, n, next }) => (
+          <a key={m} href={'#' + next.id} className="modcard" style={btnLink}>
+            <span className="mn">{MODS[m].split(' · ')[0]}</span>
+            <b>{MODS[m].split(' · ')[1]}</b>
+            <span className="bar"><i style={{ width: (100 * n) / ts.length + '%' }} /></span>
+            <span className="mc">{n} of {ts.length} done · next: {next.title}</span>
+          </a>
+        ))}
+      </div>
+
+      <h2>Problems to practise on paper</h2>
       <table>
         <tbody>
-          <tr><th>Priority</th><th>Topics</th><th>Drill</th></tr>
-          <tr><td>Very high</td><td>Pumping lemma (regular), state elimination, CNF, GNF, PDA, Turing machine</td><td>Proofs, conversions, constructions with every step written</td></tr>
-          <tr><td>High</td><td>Parse trees, ambiguity, CFL pumping lemma, CFG ↔ PDA</td><td>Derivations, two-tree examples, case analysis</td></tr>
+          <tr><th>Module</th><th>Drill</th></tr>
+          {DRILL.map(([m, d, id]) => <tr key={m}><td>{m}</td><td><a href={'#' + id}>{d}</a></td></tr>)}
         </tbody>
       </table>
-      <div className="tip"><b>Scoring.</b> TOC marks go to visible steps. Write the grammar or automaton after each transformation, name the rule you applied, and finish by testing one short string.</div>
-      <div className="tip"><b>AI tutor.</b> Open "Ask tutor" (top right). It reads the topic you are on, can quiz you, write fresh problems and mark your answer. Sign in with a free Puter account the first time.</div>
-      <div className="tip"><b>Last year’s paper.</b> Solved in full: open “Last year paper + answers” in the sidebar.</div>
+      <div className="tip"><b>Scoring.</b> TOC marks go to visible steps. Write the machine or grammar after each transformation, name the rule you applied, and finish by testing one short string.</div>
+      <div className="tip"><b>AI tutor.</b> "Ask tutor" (top right) reads the topic you are on, quizzes you, writes fresh problems and marks your answer. Sign in with a free Puter account the first time.</div>
       <div className="pager">
-        <a className="btn" href="#all" style={btnLink}>All notes on one page + PDF</a>
-        <a className="btn pri" href="#m3-1" style={btnLink}>Start with pumping lemma</a>
+        <a className="btn" href="#apx" style={btnLink}>Revision appendix</a>
+        <a className="btn pri" href="#m1-1" style={btnLink}>Start with Module I</a>
       </div>
     </>
   );

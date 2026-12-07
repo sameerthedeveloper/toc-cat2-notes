@@ -1,4 +1,5 @@
-const MODS={m3:'Module III · Regular languages (selected)',m4:'Module IV · Context-free grammars',m5:'Module V · Pushdown automata & Turing machines'};
+import {T1,T2,T3RE,TAPX} from './m12.js';
+const MODS={m1:'Module I · Introduction',m2:'Module II · Finite automata',m3:'Module III · Regular expressions & languages',m4:'Module IV · Context-free grammars',m5:'Module V · Pushdown automata & Turing machines',apx:'Revision · Appendix'};
 const Q=(m,q,a)=>({m,q,a});
 
 const STEPS={
@@ -28,7 +29,7 @@ gnf:[
 ]
 };
 
-const T=[
+const T0=[
 /* ---------------- MODULE III ---------------- */
 {id:'m3-1',mod:'m3',title:'Pumping lemma (regular)',pr:'Very High',tags:'pumping lemma non-regular proof adversary',
 body:`
@@ -397,4 +398,6 @@ Q(5,'Explain "storage in the finite control" with an example.','<p>The state is 
 Q(13,'Explain five programming techniques used in designing Turing machines with an example for each.','<p><b>1. Storage in finite control (3).</b> States [q,d]; example first-symbol-unique test.</p><p><b>2. Multiple tracks (3).</b> Cell is a tuple; second track holds ✓ marks; example: matching ww by checking off each symbol pair.</p><p><b>3. Shifting over (2).</b> Store displaced symbol in the state, overwrite, move right; example: inserting a symbol at the front of the input.</p><p><b>4. Subroutines (3).</b> A machine fragment with an entry and a return state; example: unary addition 1ᵐ01ⁿ → 1ᵐ⁺ⁿ by turning 0 into 1 and erasing the last 1, reused inside a multiplication machine.</p><p><b>5. Equivalence of variants (2).</b> Multi-tape (tracks and head markers, O(t²)), nondeterministic (BFS over configurations, exponential). Same languages accepted.</p>')
 ]}
 ];
+const by=(id)=>T0.find((t)=>t.id===id);
+const T=[...T1,...T2,...T3RE,by('m3-3'),by('m3-1'),by('m3-2'),...T0.filter((t)=>t.mod!=='m3'),...TAPX];
 export {MODS,STEPS,T};

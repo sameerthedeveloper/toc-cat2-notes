@@ -1,5 +1,5 @@
 const NESO_PL='https://www.youtube.com/playlist?list=PLBlnK6fEyqRgp46KUv4ZY69yXmpwKOIev';
-const V={'dikEDuepOtI':['Pumping lemma for regular languages','8'],'Ty9tpikilAo':['Pumping lemma, example 1','14'],'kZzH8E-s-9o':['Pumping lemma, example 2','9'],
+const V={'58N2N7zJGrQ':['Introduction to Theory of Computation','12'],'hEiX56OTTHE':['Introduction to Theory of Computation (new series)','12'],'mApEGUqjymQ':['Computability, complexity and automata theory','13'],'IZpvlR5J7FQ':['Motivation and introduction to propositional logic','8'],'tACXuzfXzSI':['Logical operators: implication','10'],'dsByaZZYXGw':['Converse, contrapositive and inverse','4'],'2kC0SL8rqjE':['Symbols, alphabets and strings in ToC','21'],'gtZrKl8WUQE':['Languages and grammars in ToC','18'],'TpIBUeyOuv8':['Finite state machine (prerequisites)','16'],'Qa6csfkK7_I':['Finite state machine (finite automata)','11'],'k3AP20v1yBw':['Introduction to finite automata','13'],'19ygGQqolGI':['Introduction to DFA','17'],'gRDhQfVYmT0':['DFA: transition diagram and transition table','17'],'40i4PKpM0cI':['DFA example 1','10'],'2KindKcLjos':['DFA example 2','11'],'_2cKtLkdwnc':['DFA example 3','17'],'Fpmr1nHqYrw':['DFA example 4','11'],'ehy0jGIYRtE':['Non-deterministic finite automata','6'],'egXhe55dAIk':['Formal definition of NFA','11'],'4bjqVsoy6bA':['NFA solved example 1','7'],'Bcen1W_uFEU':['NFA solved example 2','9'],'NGF-b3QVeJU':['NFA solved example 3','9'],'84oNUttWlN4':['Epsilon NFA','6'],'WSGcmaHNBFM':['Conversion of epsilon NFA to NFA','10'],'I6GFKekMr7s':['ε-NFA to NFA, examples part 1','7'],'Jz4YQ09nOxA':['ε-NFA to NFA, examples part 2','7'],'6TseklAg3Fc':['ε-NFA to NFA conversion (new series)','24'],'KAK3qeiETns':['ε-NFA to NFA, solved problem','16'],'--CSVsFIDng':['Conversion of NFA to DFA','9'],'pnyXgIXpKnc':['NFA to DFA example 1','9'],'i-fk9o46oVY':['NFA to DFA example 2','12'],'dY1bCC6syLI':['NFA to DFA example 3','8'],'Y92dtMnarAU':['NFA to DFA example 4','12'],'5Jg3KqRQTvM':['Equivalence of two finite automata, example','6'],'hOzc4BUIXRk':['Minimization of DFA','6'],'0XaGAkY09Wc':['Minimization of DFA, example 1','16'],'upu_TeZImN0':['Regular expression','5'],'paOPoZyjzdg':['Regular expression examples','6'],'yp4pYgXfYD8':['Identities of regular expressions','7'],'TkqcPh0BFUw':['A proof using RE identities','6'],'FOhEmW_nMRs':['Designing regular expressions','7'],'RxfXyvfTsgQ':['Regular expression to finite automata','4'],'62JAy4oH6lU':['RE to FA, examples part 1','9'],'RsSQPwUIR8U':['RE to FA, examples part 2','6'],'zSHS_7omxRY':['RE to FA, examples part 3','7'],'elkY83beh6k':['Introduction to automata theory (Tamil)','32','4G Silver Academy (Tamil)'],'VwT0GZljr0w':['√2 is irrational: proof by contradiction (Tamil)','10','4G Silver Academy (Tamil)'],'KWrsFmEITO4':['Indirect method of proof, problem 1 (Tamil)','16','4G Silver Academy (Tamil)'],'mvJGl2OTs-E':['Proof by induction, problem 1 (Tamil)','7','4G Silver Academy (Tamil)'],'KouXamIqE7E':['Proof by induction, problem 2 (Tamil)','11','4G Silver Academy (Tamil)'],'BSqFhNf7eIg':['Induction: n ≥ 5 as a sum of 2s and 3s (Tamil)','10','4G Silver Academy (Tamil)'],'gON2duMruuY':['Mathematical induction (Tamil)','4','4G Silver Academy (Tamil)'],'HzJH6KeZR9Y':['Finite automata: DFA and NFA (Tamil)','6','4G Silver Academy (Tamil)'],'6EJVnF9HKQA':['DFA problems, problem 1 (Tamil)','12','4G Silver Academy (Tamil)'],'2R2pnEQOSyw':['DFA problems, problem 2 (Tamil)','11','4G Silver Academy (Tamil)'],'AU-mfR0Dtac':['NFA problems, problem 1 (Tamil)','8','4G Silver Academy (Tamil)'],'xvhAosiOxVE':['ε-NFA to NFA theorem (Tamil)','15','4G Silver Academy (Tamil)'],'o9sWtauziu4':['NFA to DFA theorem (Tamil)','15','4G Silver Academy (Tamil)'],'8JIVyK806Zg':['Regular expression to NFA (Tamil)','16','4G Silver Academy (Tamil)'],'cx5GtFniZdw':['Proving a language is not regular (Tamil)','7','4G Silver Academy (Tamil)'],'v22TFfaE_BE':['Closure properties of regular languages (Tamil)','10','4G Silver Academy (Tamil)'],'hDKf3ERbL4w':['Left and right recursion and parse trees (Tamil)','18','4G Silver Academy (Tamil)'],'cgCmbnjVh34':['Ambiguous grammar problems (Tamil)','7','4G Silver Academy (Tamil)'],'YszfrMmr2iQ':['CFG to CNF (Tamil)','13','4G Silver Academy (Tamil)'],'TRLB3LWMVtA':['Greibach normal form (Tamil)','11','4G Silver Academy (Tamil)'],'b_Wenod17mM':['Pumping lemma for CFLs (Tamil)','6','4G Silver Academy (Tamil)'],'u7hh8XPN3bo':['PDA problem (Tamil)','14','4G Silver Academy (Tamil)'],'cXx8jRAn8NE':['PDA problem 2 (Tamil)','9','4G Silver Academy (Tamil)'],'QHvgd3MlDg0':['Turing machine for aⁿbⁿcⁿ (Tamil)','22','4G Silver Academy (Tamil)'],'3Ekn40eFUeM':['Turing machine for multiplication (Tamil)','19','4G Silver Academy (Tamil)'],'PZyp8vxtpRc':['Programming techniques of TM (Tamil)','8','4G Silver Academy (Tamil)'],'dikEDuepOtI':['Pumping lemma for regular languages','8'],'Ty9tpikilAo':['Pumping lemma, example 1','14'],'kZzH8E-s-9o':['Pumping lemma, example 2','9'],
 WrzaPNj9OZ4:['Regular languages','7'],'6aRJQNYYz4s':['Operations on regular languages','8'],'nX4JrcHgpZY':['Equivalence of two finite automata','11'],
 OKFrju0HB7k:['NFA to regular expression','14'],'SmT1DXLl3f4':['DFA to regular expression','6'],'fRVljh8y7Qw':['DFA to RE, multiple final states','8'],'Idl_0mPzZjE':['Arden’s theorem','8'],
 WgEsPTAL55Q:['Regular grammar','10'],'ejXgLRSIxsA':['Derivations from a grammar','10'],'5_tfVe7ED3g':['Context-free grammar and language','8'],'htoFbcwES28':['Does a string belong to a grammar','12'],
@@ -11,20 +11,34 @@ FjGrU7vczyg:['CFG and PDA equivalence, part 1 (CFG to PDA)','22'],'kyvLetfjOhc':
 PvLaPKPzq2I:['Turing machine introduction, part 1','8'],'GPSk9tRsK2I':['Turing machine introduction, part 2','10'],'yFEdBR-rP9g':['Turing machine formal definition','10'],'D9eF_B8URnw':['Turing machine example 1','11'],'cR4Re0YfoOo':['Turing machine example 2','14'],'0D7yInuKvKs':['Church–Turing thesis','13'],'KW9md3j4_cU':['Turing machine for even palindromes','15'],
 BKhQJP4sa_8:['TM programming techniques, part 1','11'],'23vQEJWXc-k':['TM programming techniques, part 2','10'],'CyB3aQhH9u4':['TM programming techniques, part 3','8'],'CLLutxGVDY4':['Multitape Turing machine','17'],'gQnPM6sydkk':['Nondeterministic TM, part 1','15'],'9Bk11XgiC1E':['Nondeterministic TM, part 2','14']};
 const YT={
-'m3-1':{v:['dikEDuepOtI','Ty9tpikilAo','kZzH8E-s-9o']},
-'m3-2':{v:['WrzaPNj9OZ4','6aRJQNYYz4s','nX4JrcHgpZY']},
+'m1-1':{v:['58N2N7zJGrQ','hEiX56OTTHE','mApEGUqjymQ','elkY83beh6k']},
+'m1-2':{v:['IZpvlR5J7FQ','tACXuzfXzSI','dsByaZZYXGw'],note:'Neso teaches these logic basics in its discrete mathematics course; they cover the connectives, implication and contrapositive used here.'},
+'m1-3':{v:['dsByaZZYXGw','VwT0GZljr0w','KWrsFmEITO4']},
+'m1-4':{v:['mvJGl2OTs-E','KouXamIqE7E','BSqFhNf7eIg','gON2duMruuY'],note:'Neso Academy has no induction lesson, so these come from 4G Silver Academy (Tamil). The third one is the sums of 2s and 3s proof from the notes.'},
+'m1-5':{v:['2kC0SL8rqjE','gtZrKl8WUQE']},
+'m2-1':{v:['TpIBUeyOuv8','Qa6csfkK7_I','k3AP20v1yBw','HzJH6KeZR9Y']},
+'m2-2':{v:['19ygGQqolGI','gRDhQfVYmT0','40i4PKpM0cI','2KindKcLjos','_2cKtLkdwnc','Fpmr1nHqYrw','6EJVnF9HKQA','2R2pnEQOSyw']},
+'m2-3':{v:['ehy0jGIYRtE','egXhe55dAIk','4bjqVsoy6bA','Bcen1W_uFEU','NGF-b3QVeJU','AU-mfR0Dtac']},
+'m2-4':{v:['84oNUttWlN4','WSGcmaHNBFM','I6GFKekMr7s','Jz4YQ09nOxA','KAK3qeiETns','xvhAosiOxVE']},
+'m2-5':{v:['--CSVsFIDng','pnyXgIXpKnc','i-fk9o46oVY','dY1bCC6syLI','nX4JrcHgpZY','5Jg3KqRQTvM','hOzc4BUIXRk','0XaGAkY09Wc','o9sWtauziu4']},
+'m3-0':{v:['upu_TeZImN0','paOPoZyjzdg','FOhEmW_nMRs','yp4pYgXfYD8','TkqcPh0BFUw','Idl_0mPzZjE']},
+'m3-0b':{v:['RxfXyvfTsgQ','62JAy4oH6lU','RsSQPwUIR8U','zSHS_7omxRY','8JIVyK806Zg','OKFrju0HB7k','SmT1DXLl3f4']},
+'m3-1':{v:['dikEDuepOtI','Ty9tpikilAo','kZzH8E-s-9o','cx5GtFniZdw']},
+'m3-2':{v:['WrzaPNj9OZ4','6aRJQNYYz4s','nX4JrcHgpZY','v22TFfaE_BE']},
 'm3-3':{v:['SmT1DXLl3f4','fRVljh8y7Qw','OKFrju0HB7k','Idl_0mPzZjE'],note:'Neso teaches FA to RE with Arden’s theorem. The state elimination method in these notes gives the same answer. Watch for the idea, write state elimination in the exam if asked.'},
 'm4-1':{v:['5_tfVe7ED3g','ejXgLRSIxsA','WgEsPTAL55Q','htoFbcwES28','EF09zxzpVbk','B2o75KpzfU4','mlXYQ8ug2v4']},
-'m4-2':{v:['u4-rpIlV9NI','ejXgLRSIxsA']},
-'m4-3':{v:['wQjppolFdas']},
-'m4-4':{v:['EF09zxzpVbk','B2o75KpzfU4','mlXYQ8ug2v4','Mh-UQVmAxnw','FNPSlnj3Vt0']},
-'m4-5':{v:['ZCbJan6CGNM','rauqqM0nfuI']},
-'m4-6':{v:['jRhqx1_KcCk','eQ0XkUk3qGk','DPs8sBcIjs8']},
-'m5-1':{v:['4ejIAmp_Atw','JtRyd7Svlew','eY7fwj5jvC4','TEQcJybMMFU','BxA-aI2dyRo','xHj2WI1Rrl4']},
+'m4-2':{v:['u4-rpIlV9NI','ejXgLRSIxsA','hDKf3ERbL4w']},
+'m4-3':{v:['wQjppolFdas','cgCmbnjVh34']},
+'m4-4':{v:['EF09zxzpVbk','B2o75KpzfU4','mlXYQ8ug2v4','Mh-UQVmAxnw','FNPSlnj3Vt0','YszfrMmr2iQ']},
+'m4-5':{v:['ZCbJan6CGNM','rauqqM0nfuI','TRLB3LWMVtA']},
+'m4-6':{v:['jRhqx1_KcCk','eQ0XkUk3qGk','DPs8sBcIjs8','b_Wenod17mM']},
+'m5-1':{v:['4ejIAmp_Atw','JtRyd7Svlew','eY7fwj5jvC4','TEQcJybMMFU','BxA-aI2dyRo','xHj2WI1Rrl4','u7hh8XPN3bo','cXx8jRAn8NE']},
 'm5-2':{v:['JtRyd7Svlew','eY7fwj5jvC4'],note:'Neso has no separate video on final-state vs empty-stack acceptance. These two cover the PDA model; the notes above cover the conversion.'},
 'm5-3':{v:['FjGrU7vczyg','kyvLetfjOhc','DjbukiTf-48']},
 'm5-4':{v:['TEQcJybMMFU','BxA-aI2dyRo'],note:'Neso has no separate DPDA video. The even-palindrome PDA shows why a machine must guess the middle, which is the reason wwᴿ is not a DCFL.'},
-'m5-5':{v:['PvLaPKPzq2I','GPSk9tRsK2I','yFEdBR-rP9g','D9eF_B8URnw','cR4Re0YfoOo','KW9md3j4_cU','0D7yInuKvKs']},
-'m5-6':{v:['BKhQJP4sa_8','23vQEJWXc-k','CyB3aQhH9u4','CLLutxGVDY4','gQnPM6sydkk','9Bk11XgiC1E']}
+'m5-5':{v:['PvLaPKPzq2I','GPSk9tRsK2I','yFEdBR-rP9g','D9eF_B8URnw','cR4Re0YfoOo','KW9md3j4_cU','0D7yInuKvKs','QHvgd3MlDg0','3Ekn40eFUeM']},
+'m5-6':{v:['BKhQJP4sa_8','23vQEJWXc-k','CyB3aQhH9u4','CLLutxGVDY4','gQnPM6sydkk','9Bk11XgiC1E','PZyp8vxtpRc']}
 };
-export {NESO_PL,V,YT};
+const NOEMBED=new Set(['gON2duMruuY','8JIVyK806Zg','3Ekn40eFUeM']);
+const G4_CH='https://www.youtube.com/@4G_Silver_Academy_%E0%AE%A4%E0%AE%AE%E0%AE%BF%E0%AE%B4%E0%AF%8D';
+export {NESO_PL,V,YT,NOEMBED,G4_CH};
