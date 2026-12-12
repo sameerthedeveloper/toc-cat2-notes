@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MODS } from '../data/content.js';
 import { PAPER } from '../data/paper.js';
+import { SEM } from '../data/sem.js';
 import { YT } from '../data/videos.js';
 import { T } from '../lib.js';
 import Html from './Html.jsx';
@@ -18,25 +19,35 @@ const Meta = ({ t }) => (
 );
 const Lessons = ({ id }) => (YT[id] ? <Vids id={id} /> : <NoVideo />);
 
-const SEQ = [
-  ['Knowledge representation', 'm3-1'], ['Knowledge-based agents', 'm3-2'], ['Wumpus world', 'm3-3'], ['Propositional logic', 'm3-4'], ['Predicate logic', 'm3-5'],
-  ['Unification and lifting', 'm3-6'], ['Inference and resolution', 'm3-10'], ['Rules, networks, frames, reasoning types', 'm3-7'],
-  ['Planning problem, agent, state-space search', 'm4-1'], ['Blocks world and goal stack', 'm4-4'], ['Means-ends analysis', 'm4-6'],
-  ['Partial-order, planning graphs, non-linear', 'm4-7'], ['Hierarchical, temporal, and the remaining planners', 'm4-9'],
+const PLAN = [
+  ['2026-12-12', '12 Dec', 'Modules I and II', 'AI, agents, problem formulation, learning, search, A*, hill climbing, annealing', 'm1-1'],
+  ['2026-12-13', '13 Dec', 'Modules III, IV and V', 'Logic, unification, planning, minimax, alpha-beta, expert systems, then the Dec 2025 paper', 'm3-4'],
+  ['2026-12-14', '14 Dec', 'Exam day, 9:15 to 12:30', 'Formulas and definitions from the appendix only. Eat, sleep, go.', 'apx'],
+];
+const DRILL = [
+  ['I', 'Agent types with diagram, supervised vs unsupervised, TSP by dynamic programming', 'm1-2'],
+  ['II', 'BFS and DFS traces, A* table, hill climbing and simulated annealing on N-Queens', 'm2-7'],
+  ['III', 'Truth tables, unification, resolution proof, Wumpus reasoning, semantic net', 'm3-4'],
+  ['IV', 'Blocks world goal stack, GraphPlan levels and mutex, partial-order plan', 'm4-5'],
+  ['V', 'Minimax and alpha-beta on a tree, tic-tac-toe, expert-system architecture', 'm5-2'],
 ];
 
-export function Home() {
-  const vh = T.filter((t) => t.pr === 'Very High');
+export function Home({ done = new Set() }) {
+  const day = new Date().toISOString().slice(0, 10);
+  const mods = Object.keys(MODS).filter((m) => m !== 'apx').map((m) => {
+    const ts = T.filter((t) => t.mod === m);
+    return { m, ts, n: ts.filter((t) => done.has(t.id)).length, next: ts.find((t) => !done.has(t.id)) || ts[0] };
+  });
   return (
     <>
       <section className="hero">
         <div className="hero-text">
-          <div className="meta"><span className="mod">CSD 3102 · CAT-2 · Modules III and IV</span></div>
-          <h1>Artificial Intelligence: knowledge, reasoning and planning</h1>
-          <p>{T.length} topics with definition, working, worked examples and 2-, 5- and 13-mark answers, plus last year’s paper solved in full. Every solver runs here: truth tables, unification, chaining, goal-stack planning and a Wumpus world.</p>
+          <div className="meta"><span className="pill f">CSD 3102</span><span className="pill">Semester V</span><span className="pill">Exam · 14 Dec 2026 · 9:15 to 12:30</span></div>
+          <h1>Artificial Intelligence: semester-end notes</h1>
+          <p>All five modules, {T.length - 1} topics plus a revision appendix. Definitions you can reproduce, worked search, logic, planning and game-tree problems, and last year’s semester paper solved in full.</p>
           <div className="row hero-cta">
-            <a className="btn pri" href="#m3-1" style={btnLink}>Start with knowledge representation</a>
-            <a className="btn" href="#paper" style={btnLink}>Last year’s paper</a>
+            <a className="btn pri" href="#sem" style={btnLink}>Open the Dec 2025 paper, solved</a>
+            <a className="btn" href="#m1-1" style={btnLink}>Start with Module I</a>
           </div>
         </div>
         <figure className="hero-cave">
@@ -45,29 +56,43 @@ export function Home() {
         </figure>
       </section>
 
-      <h2>Study sequence</h2>
-      <ol className="order">
-        {SEQ.map(([name, id]) => {
-          const t = T.find((x) => x.id === id);
-          return <li key={id}><a href={'#' + id}>{name}</a><Tag t={t} /></li>;
-        })}
-      </ol>
+      <h2>Three days, one plan</h2>
+      <div className="plan" style={{ gridTemplateColumns: 'repeat(3,minmax(0,1fr))' }}>
+        {PLAN.map(([d, lab, what, detail, id]) => (
+          <a key={d} href={'#' + id} className={'planday' + (d === day ? ' today' : d < day ? ' past' : '')} style={btnLink}>
+            <span className="pd">{lab}{d === day ? ' · today' : ''}</span>
+            <b>{what}</b>
+            <span className="pt">{detail}</span>
+          </a>
+        ))}
+      </div>
+      <div className="tip"><b>Study clock.</b> Press the clock in the top bar (or <code>p</code>): 25 minutes of focus, then a 5-minute break with a breathing guide; every fourth break is 15 minutes. It keeps running if you change page or reload.</div>
 
-      <h2>Where the marks are</h2>
+      <h2>Modules</h2>
+      <div className="modgrid">
+        {mods.map(({ m, ts, n, next }) => (
+          <a key={m} href={'#' + next.id} className="modcard" style={btnLink}>
+            <span className="mn">{MOD_NUM(m)}</span>
+            <b>{MOD_NAME(m)}</b>
+            <span className="bar"><i style={{ width: (100 * n) / ts.length + '%' }} /></span>
+            <span className="mc">{n} of {ts.length} done · next: {next.title}</span>
+          </a>
+        ))}
+      </div>
+
+      <h2>Problems to practise on paper</h2>
       <table>
-        <thead><tr><th>Priority</th><th>Topics</th><th>Drill</th></tr></thead>
         <tbody>
-          <tr><td>Very high</td><td>{vh.map((t, i) => <span key={t.id}>{i ? ', ' : ''}<a href={'#' + t.id}>{t.title}</a></span>)}</td><td>Solve by hand: truth tables, unification, resolution proof, goal-stack trace, means-ends table</td></tr>
-          <tr><td>High</td><td>Knowledge representation, KB agents, semantic nets, frames, reasoning types, planning problem, state-space search, POP, planning graphs, HTN, non-linear, temporal, re-planning, multi-agent, job-shop</td><td>Definition, diagram, example</td></tr>
-          <tr><td>Medium</td><td>Conditional, reactive, knowledge-based planning, execution monitoring, continuous planning</td><td>Definition, comparison table, one example</td></tr>
+          <tr><th>Module</th><th>Drill</th></tr>
+          {DRILL.map(([m, d, id]) => <tr key={m}><td>{m}</td><td><a href={'#' + id}>{d}</a></td></tr>)}
         </tbody>
       </table>
-      <div className="tip"><b>Scoring.</b> Write the definition first, then the diagram, then the steps, then one worked example. For logic and planning problems every line of the derivation carries marks, so show the substitution, the clause used or the operator applied.</div>
-      <div className="tip"><b>Videos.</b> Most topic pages embed video lessons. Mahesh Huddar is the main source (Wumpus world, logic, chaining, unification, resolution, means-ends analysis); Neso Academy teaches the logic as discrete maths; a few other channels fill the semantic network, frame and planning pages, and each video shows its channel. Conditional, reactive, continuous and multi-agent planning, re-planning, job-shop scheduling and temporal logic have no lesson, and those pages say so.</div>
+      <div className="tip"><b>Scoring.</b> Write the definition first, then the diagram, then the steps, then one worked example. For search, logic and planning problems every line of the derivation carries marks: show the open list, the substitution, the clause used or the operator applied.</div>
+      <div className="tip"><b>Videos.</b> Most topic pages embed video lessons, each labelled with its channel. Where no lesson exists the page says so.</div>
       <div className="tip"><b>AI tutor.</b> Open "Ask tutor" (top right). It reads the topic you are on, can quiz you, write fresh problems and mark your answer. Sign in with a free Puter account on first use.</div>
       <div className="pager">
-        <a className="btn" href="#all" style={btnLink}>All notes on one page and PDF</a>
-        <a className="btn pri" href="#paper" style={btnLink}>Last year’s paper with answers</a>
+        <a className="btn" href="#apx" style={btnLink}>Revision appendix</a>
+        <a className="btn pri" href="#sem" style={btnLink}>Last year’s semester paper</a>
       </div>
     </>
   );
@@ -111,27 +136,23 @@ export function Topic({ t, done, onToggleDone, onPractice }) {
   );
 }
 
-export function PaperView() {
-  const all = PAPER.flatMap((p) => p.qs);
+function PaperBody({ paper, pre }) {
+  const all = paper.flatMap((p) => p.qs);
   return (
     <>
-      <div className="meta"><span className="mod">CSD 3102 · CAT-2 · 28 October 2025 · 50 marks · 90 minutes</span></div>
-      <h1>Last year’s paper with full answers</h1>
-      <p>Every question from the paper, solved the way you should write it. Questions marked OR are alternatives: you answer one of each pair. The marks beside each answer show how the 8 or 16 marks are usually split.</p>
-      <div className="tip"><b>What it tells you.</b> The paper tests: knowledge-based agents, forward and backward chaining, predicate logic, the Wumpus world, knowledge representation and semantic networks, the simple planning agent, means-ends analysis, partial-order planning, dynamic environments and job-shop scheduling, continuous planning and the vacuum world. These are the same topics ranked "very high" and "high" in the notes. Expect the same pattern with different questions.</div>
       <ol className="order">
         {all.map((q) => (
-          <li key={q.n}><a href={'#' + qid(q.n)}>Q{q.n}</a><span className="tag">{q.m} marks</span></li>
+          <li key={q.n}><a href={'#' + qid(pre + q.n)}>Q{q.n}</a><span className="tag">{q.m} marks</span></li>
         ))}
       </ol>
-      {PAPER.map((p) => (
+      {paper.map((p) => (
         <div key={p.part} style={{ display: 'contents' }}>
           <h2>{p.part}</h2>
           {p.qs.map((q) => (
-            <details key={q.n} className="qa" id={qid(q.n)} open>
+            <details key={q.n} className="qa" id={qid(pre + q.n)} open>
               <summary>
                 <span className="mk">Q{q.n} · {q.m}</span>
-                <span>{q.or ? 'OR: ' : ''}{q.q} <span className="kl">{q.kl}</span></span>
+                <span>{q.or ? 'OR: ' : ''}<span dangerouslySetInnerHTML={{ __html: q.q }} /> {q.kl && <span className="kl">{q.kl}</span>}</span>
               </summary>
               <div className="ans"><Html html={q.a} /></div>
             </details>
@@ -142,14 +163,37 @@ export function PaperView() {
   );
 }
 
+export function SemView() {
+  return (
+    <>
+      <div className="meta"><span className="mod">CSD 3102 · Semester end · 4 December 2025 · 100 marks · 3 hours</span></div>
+      <h1>Last year’s semester paper, solved</h1>
+      <p>Every question from the December 2025 paper, answered the way you should write it. In Parts B and C you answer one of each OR pair.</p>
+      <div className="tip"><b>What it tells you.</b> Part A is ten definitions across all five modules. Part B is almost entirely worked problems: a Travelling Salesman table, A* on a small graph, DFS on an 18-node tree, simulated annealing on N-Queens, GraphPlan and blocks-world pseudocode. Part C is a tic-tac-toe game tree with minimax and alpha-beta, or continuous planning for a factory. Practise one search trace, one game tree and one planning answer by hand.</div>
+      <PaperBody paper={SEM} pre="s" />
+    </>
+  );
+}
+
+export function PaperView() {
+  return (
+    <>
+      <div className="meta"><span className="mod">CSD 3102 · CAT-2 · 28 October 2025 · 50 marks · 90 minutes</span></div>
+      <h1>CAT-2 paper with full answers</h1>
+      <p>The October 2025 CAT-2 paper (Modules III and IV). Questions marked OR are alternatives: you answer one of each pair. The marks beside each answer show how the 8 or 16 marks are usually split.</p>
+      <div className="tip"><b>What it tells you.</b> The paper tests: knowledge-based agents, forward and backward chaining, predicate logic, the Wumpus world, knowledge representation and semantic networks, the simple planning agent, means-ends analysis, partial-order planning, dynamic environments and job-shop scheduling, continuous planning and the vacuum world.</div>
+      <PaperBody paper={PAPER} pre="" />
+    </>
+  );
+}
+
 export function AllView() {
   return (
     <>
       <h1>All notes, one page</h1>
       <p>Every topic, worked example and 2/5/13-mark answer in one scroll, then last year’s paper. Use Ctrl+F to find anything.</p>
       <div className="row">
-        <a className="btn pri" href={'./AI-CAT2-notes.pdf'} download="AI-CAT2-notes.pdf" style={btnLink}>Download PDF (offline)</a>
-        <button className="btn" onClick={() => print()}>Print or save as PDF</button>
+        <button className="btn pri" onClick={() => print()}>Print or save as PDF</button>
       </div>
       <ol className="order">
         {T.map((t) => <li key={t.id}><a href={'#' + t.id}>{t.title}</a><Tag t={t} /></li>)}
@@ -170,6 +214,7 @@ export function AllView() {
           <hr className="rule" />
         </section>
       ))}
+      <section className="all-sec"><SemView /></section>
       <section className="all-sec"><PaperView /></section>
     </>
   );

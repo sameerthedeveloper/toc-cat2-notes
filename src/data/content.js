@@ -1,4 +1,8 @@
-const MODS={m3:'Module III · Knowledge and reasoning',m4:'Module IV · Planning'};
+import { T1 } from './m1.js';
+import { T2 } from './m2.js';
+import { T5 } from './m5.js';
+import { TAPX } from './apx.js';
+const MODS={m1:'Module I · Introduction and problem solving',m2:'Module II · Search techniques',m3:'Module III · Knowledge and reasoning',m4:'Module IV · Planning',m5:'Module V · Games and expert systems',apx:'Revision · Appendix'};
 const Q=(m,q,a)=>({m,q,a});
 const T3=[
 {id:'m3-1',mod:'m3',title:'Knowledge representation',pr:'High',tags:'knowledge representation kr types properties techniques',
@@ -921,5 +925,5 @@ Q(5,`Differentiate classical and continuous planning with an example.`,`<p>Class
 Q(13,`Explain continuous planning: motivation, working loop, characteristics, example and limitations.`,`<p><b>Motivation (2).</b> Dynamic worlds, changing goals.</p><p><b>Loop (3).</b> Sense, execute, repair, add goals.</p><p><b>Characteristics (3).</b> Partial plans, interleaving, monitoring.</p><p><b>Example (3).</b> Warehouse robot.</p><p><b>Limits (2).</b> Not globally optimal, instability.</p>`)
 ]}
 ];
-const T=[...T3,...T4];
+const T=[...T1,...T2,...T3,...T4,...T5,...TAPX];
 export {MODS,T};
