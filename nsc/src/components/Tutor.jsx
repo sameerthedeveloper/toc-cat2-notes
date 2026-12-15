@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { SYS } from '../data/sys.js';
 import { T, esc, renderAI, tex } from '../lib.js';
 
-const INTRO = 'Ask about any CAT-2 topic. The tutor sees the topic you have open. First use asks you to sign in to a free Puter account (the model cost is covered by your Puter account, no API key needed).';
+const INTRO = 'Ask about any topic from Modules I to V. The tutor sees the topic you have open. First use asks you to sign in to a free Puter account (the model cost is covered by your Puter account, no API key needed).';
 const puterOK = () => typeof puter !== 'undefined' && puter.ai;
 let mid = 0;
 

@@ -176,3 +176,98 @@ const HM = [
 ];
 const tw = (t) => Math.round(t.length * 8 + 24);
 DIAG.hashmethods = () => HM.map(([t, send, chk]) => { const wb = tw(send), wc = tw(chk); return lane(t, [hop('a', 55, 40, 'Message M', '', 90), hop('b', 55 + 45 + 40 + wb / 2, 40, send, 'hi', wb), hop('c', 700 - 8 - wc / 2, 40, chk, 'prop', wc)], [['a', 'b', 'sender'], ['b', 'c', 'channel']], 700, 80); }).join('');
+
+/* ---- Semester edition diagrams ---- */
+const nd = (id, x, y, t, c, w, h) => ({ id, x, y, t, c, w, h });
+DIAG.osiarch = () => netSVG([
+  nd('at', 100, 40, 'Security attacks', 'bad', 150), nd('sv', 340, 40, 'Security services', 'hi', 150), nd('me', 580, 40, 'Security mechanisms', 'prop', 170),
+  nd('pa', 40, 130, 'Passive', 'bad', 70), nd('ac', 160, 130, 'Active', 'bad', 70),
+  nd('s1', 285, 130, 'Authentication', '', 100), nd('s2', 395, 130, 'Confidentiality', '', 100), nd('s3', 285, 175, 'Integrity', '', 100), nd('s4', 395, 175, 'Non-repudiation', '', 124),
+  nd('m1', 580, 130, 'Encipherment, signature', '', 170), nd('m2', 580, 175, 'Access control, notarization', '', 190)],
+  [['at', 'pa'], ['at', 'ac'], ['sv', 's1'], ['sv', 's2'], ['sv', 's3'], ['sv', 's4'], ['me', 'm1'], ['me', 'm2'], ['sv', 'at', 'counter'], ['me', 'sv', 'implement']], 700, 205, { label: 'OSI security architecture: attacks, services, mechanisms' });
+DIAG.cia = () => netSVG([
+  nd('c', 350, 35, 'Confidentiality: only authorised readers', 'hi', 270), nd('i', 120, 140, 'Integrity: unaltered, accurate', 'hi', 210), nd('a', 580, 140, 'Availability: there when needed', 'hi', 230), nd('d', 350, 92, 'Patient data', 'prop', 100)],
+  [['c', 'd'], ['i', 'd'], ['a', 'd']], 700, 175, { label: 'CIA triad' });
+DIAG.feistel = () => netSVG([
+  nd('l0', 150, 25, 'L(i−1)', 'prop', 80), nd('r0', 400, 25, 'R(i−1)', 'prop', 80), nd('f', 400, 95, 'F( · , Ki)', 'hi', 90), nd('x', 150, 95, '⊕', 'hi', 50), nd('k', 560, 95, 'Round key Ki', '', 100), nd('l1', 150, 165, 'Li = R(i−1)', 'prop', 110), nd('r1', 400, 165, 'Ri = L(i−1) ⊕ F', 'prop', 130)],
+  [['r0', 'f'], ['k', 'f'], ['f', 'x'], ['l0', 'x'], ['x', 'r1'], ['r0', 'l1', 'copied', 1]], 680, 195, { label: 'One Feistel round' });
+DIAG.sdes = () => netSVG([
+  nd('pt', 50, 30, 'PT 8 bit', 'prop', 70), nd('ip', 140, 30, 'IP', '', 40), nd('f1', 240, 30, 'fK1', 'hi', 60), nd('sw', 330, 30, 'SW', '', 44), nd('f2', 420, 30, 'fK2', 'hi', 60), nd('ipi', 510, 30, 'IP⁻¹', '', 50), nd('ct', 620, 30, 'CT 8 bit', 'prop', 80),
+  nd('k', 100, 115, '10-bit key', 'prop', 80), nd('p10', 200, 115, 'P10, LS-1, P8', '', 110), nd('k1', 240, 80, '', '', 2, 2), nd('p2', 370, 115, 'LS-2, P8', '', 80)],
+  [['pt', 'ip'], ['ip', 'f1'], ['f1', 'sw'], ['sw', 'f2'], ['f2', 'ipi'], ['ipi', 'ct'], ['k', 'p10'], ['p10', 'f1', 'K1'], ['p10', 'p2'], ['p2', 'f2', 'K2']], 700, 150, { label: 'S-DES encryption and key generation' });
+DIAG.des = () => netSVG([
+  nd('pt', 80, 30, '64-bit plaintext', 'prop', 130), nd('ip', 260, 30, 'Initial permutation', '', 130), nd('r', 450, 30, '16 Feistel rounds', 'hi', 130), nd('fp', 620, 30, 'IP⁻¹ (final)', '', 110),
+  nd('k', 80, 105, '64-bit key', 'prop', 100), nd('pc', 260, 105, 'PC-1 → 56, shifts, PC-2', '', 170), nd('sk', 450, 105, 'K1 … K16 (48 bits)', '', 140), nd('ct', 620, 105, '64-bit ciphertext', 'prop', 130)],
+  [['pt', 'ip'], ['ip', 'r', 'L0 R0'], ['r', 'fp'], ['fp', 'ct'], ['k', 'pc'], ['pc', 'sk'], ['sk', 'r']], 700, 135, { label: 'DES overall structure' });
+DIAG.desf = () => netSVG([
+  nd('r', 60, 30, 'R (32)', 'prop', 70), nd('e', 180, 30, 'Expand E → 48', '', 110), nd('x', 320, 30, '⊕ Ki (48)', 'hi', 90), nd('s', 450, 30, '8 S-boxes → 32', 'hi', 120), nd('p', 580, 30, 'P-box (32)', '', 90), nd('o', 650, 90, 'F out', 'prop', 70)],
+  [['r', 'e'], ['e', 'x'], ['x', 's'], ['s', 'p'], ['p', 'o']], 700, 120, { label: 'DES round function F' });
+DIAG.aes = () => netSVG([
+  nd('p', 60, 30, 'Plaintext 128', 'prop', 100), nd('a0', 190, 30, 'AddRoundKey', 'hi', 100), nd('sb', 320, 30, 'SubBytes', '', 80), nd('sr', 420, 30, 'ShiftRows', '', 80), nd('mc', 520, 30, 'MixColumns', '', 90), nd('ak', 625, 30, 'AddRoundKey', 'hi', 100),
+  nd('rep', 420, 90, 'Repeat for N−1 rounds', 'prop', 160), nd('fin', 250, 150, 'Final round: SubBytes, ShiftRows, AddRoundKey (no MixColumns)', 'hi', 440), nd('c', 600, 150, 'Ciphertext 128', 'prop', 110)],
+  [['p', 'a0'], ['a0', 'sb'], ['sb', 'sr'], ['sr', 'mc'], ['mc', 'ak'], ['ak', 'rep', '', 1], ['rep', 'fin'], ['fin', 'c']], 700, 180, { label: 'AES encryption' });
+DIAG.tdes = () => netSVG([
+  nd('p', 50, 30, 'P', 'prop', 40), nd('e1', 150, 30, 'Encrypt K1', 'hi', 90), nd('d', 290, 30, 'Decrypt K2', 'hi', 90), nd('e2', 430, 30, 'Encrypt K3', 'hi', 90), nd('c', 540, 30, 'C', 'prop', 40)],
+  [['p', 'e1'], ['e1', 'd'], ['d', 'e2'], ['e2', 'c']], 600, 60, { label: 'Triple DES (EDE)' });
+const modeLane = (label, nodes, edges, H = 190) => netSVG(nodes, edges, 700, H, { label });
+DIAG.ecb = () => modeLane('ECB mode', [
+  nd('p1', 150, 25, 'P1', 'prop', 50), nd('e1', 150, 85, 'Encrypt K', 'hi', 90), nd('c1', 150, 145, 'C1', 'prop', 50),
+  nd('p2', 350, 25, 'P2', 'prop', 50), nd('e2', 350, 85, 'Encrypt K', 'hi', 90), nd('c2', 350, 145, 'C2', 'prop', 50),
+  nd('p3', 550, 25, 'P3', 'prop', 50), nd('e3', 550, 85, 'Encrypt K', 'hi', 90), nd('c3', 550, 145, 'C3', 'prop', 50)],
+  [['p1', 'e1'], ['e1', 'c1'], ['p2', 'e2'], ['e2', 'c2'], ['p3', 'e3'], ['e3', 'c3']]);
+DIAG.cbc = () => modeLane('CBC mode', [
+  nd('iv', 45, 55, 'IV', 'prop', 40), nd('p1', 150, 15, 'P1', 'prop', 50), nd('x1', 150, 55, '⊕', '', 36), nd('e1', 150, 105, 'Encrypt K', 'hi', 90), nd('c1', 150, 160, 'C1', 'prop', 50),
+  nd('p2', 350, 15, 'P2', 'prop', 50), nd('x2', 350, 55, '⊕', '', 36), nd('e2', 350, 105, 'Encrypt K', 'hi', 90), nd('c2', 350, 160, 'C2', 'prop', 50),
+  nd('p3', 550, 15, 'P3', 'prop', 50), nd('x3', 550, 55, '⊕', '', 36), nd('e3', 550, 105, 'Encrypt K', 'hi', 90), nd('c3', 550, 160, 'C3', 'prop', 50)],
+  [['iv', 'x1'], ['p1', 'x1'], ['x1', 'e1'], ['e1', 'c1'], ['c1', 'x2', '', 1], ['p2', 'x2'], ['x2', 'e2'], ['e2', 'c2'], ['c2', 'x3', '', 1], ['p3', 'x3'], ['x3', 'e3'], ['e3', 'c3']], 185);
+DIAG.cfb = () => modeLane('CFB mode', [
+  nd('iv', 45, 30, 'IV', 'prop', 40), nd('e1', 150, 30, 'Encrypt K', 'hi', 90), nd('x1', 150, 90, '⊕', '', 36), nd('p1', 60, 90, 'P1', 'prop', 50), nd('c1', 150, 150, 'C1', 'prop', 50),
+  nd('e2', 350, 30, 'Encrypt K', 'hi', 90), nd('x2', 350, 90, '⊕', '', 36), nd('p2', 270, 90, 'P2', 'prop', 50), nd('c2', 350, 150, 'C2', 'prop', 50),
+  nd('e3', 550, 30, 'Encrypt K', 'hi', 90), nd('x3', 550, 90, '⊕', '', 36), nd('p3', 470, 90, 'P3', 'prop', 50), nd('c3', 550, 150, 'C3', 'prop', 50)],
+  [['iv', 'e1'], ['e1', 'x1'], ['p1', 'x1'], ['x1', 'c1'], ['c1', 'e2', 'feedback', 1], ['e2', 'x2'], ['p2', 'x2'], ['x2', 'c2'], ['c2', 'e3', 'feedback', 1], ['e3', 'x3'], ['p3', 'x3'], ['x3', 'c3']], 180);
+DIAG.ofb = () => modeLane('OFB mode', [
+  nd('iv', 45, 30, 'IV', 'prop', 40), nd('e1', 150, 30, 'Encrypt K', 'hi', 90), nd('x1', 150, 90, '⊕', '', 36), nd('p1', 60, 90, 'P1', 'prop', 50), nd('c1', 150, 150, 'C1', 'prop', 50),
+  nd('e2', 350, 30, 'Encrypt K', 'hi', 90), nd('x2', 350, 90, '⊕', '', 36), nd('p2', 270, 90, 'P2', 'prop', 50), nd('c2', 350, 150, 'C2', 'prop', 50),
+  nd('e3', 550, 30, 'Encrypt K', 'hi', 90), nd('x3', 550, 90, '⊕', '', 36), nd('p3', 470, 90, 'P3', 'prop', 50), nd('c3', 550, 150, 'C3', 'prop', 50)],
+  [['iv', 'e1'], ['e1', 'x1', 'O1'], ['p1', 'x1'], ['x1', 'c1'], ['e1', 'e2', 'O1', 1], ['e2', 'x2', 'O2'], ['p2', 'x2'], ['x2', 'c2'], ['e2', 'e3', 'O2', 1], ['e3', 'x3', 'O3'], ['p3', 'x3'], ['x3', 'c3']], 180);
+DIAG.ctr = () => modeLane('CTR mode', [
+  nd('t1', 150, 20, 'Counter 1', 'prop', 80), nd('e1', 150, 70, 'Encrypt K', 'hi', 90), nd('x1', 150, 115, '⊕', '', 36), nd('p1', 60, 115, 'P1', 'prop', 50), nd('c1', 150, 160, 'C1', 'prop', 50),
+  nd('t2', 350, 20, 'Counter 2', 'prop', 80), nd('e2', 350, 70, 'Encrypt K', 'hi', 90), nd('x2', 350, 115, '⊕', '', 36), nd('p2', 270, 115, 'P2', 'prop', 50), nd('c2', 350, 160, 'C2', 'prop', 50),
+  nd('t3', 550, 20, 'Counter 3', 'prop', 80), nd('e3', 550, 70, 'Encrypt K', 'hi', 90), nd('x3', 550, 115, '⊕', '', 36), nd('p3', 470, 115, 'P3', 'prop', 50), nd('c3', 550, 160, 'C3', 'prop', 50)],
+  [['t1', 'e1'], ['e1', 'x1'], ['p1', 'x1'], ['x1', 'c1'], ['t2', 'e2'], ['e2', 'x2'], ['p2', 'x2'], ['x2', 'c2'], ['t3', 'e3'], ['e3', 'x3'], ['p3', 'x3'], ['x3', 'c3']], 190);
+DIAG.kerberos = () => netSVG([
+  nd('c', 60, 110, 'Client C', 'hi', 90), nd('as', 270, 40, 'Authentication Server', 'prop', 160), nd('tgs', 270, 180, 'Ticket-Granting Server', 'prop', 170), nd('v', 560, 110, 'Application Server V', 'hi', 160), nd('kdc', 270, 110, 'KDC', '', 50)],
+  [['c', 'as', '1. ID, TGS, TS'], ['as', 'c', '2. TGT + E(Kc, Kc,tgs)'], ['c', 'tgs', '3. TGT + Authenticator'], ['tgs', 'c', '4. Service ticket'], ['c', 'v', '5. Ticket + Authenticator'], ['v', 'c', '6. E(Kc,v, TS+1)']], 700, 215, { label: 'Kerberos: six messages' });
+DIAG.x509 = () => netSVG([
+  nd('ca', 350, 30, 'Certificate Authority (private key signs)', 'hi', 280), nd('c', 350, 100, 'X.509 certificate: version, serial, algorithm, issuer, validity, subject, public key, signature', 'prop', 640), nd('u', 120, 165, 'Subject (key owner)', '', 150), nd('v', 580, 165, 'Verifier (CA public key)', 'hi', 170)],
+  [['ca', 'c', 'signs'], ['c', 'u', 'issued to'], ['c', 'v', 'checks signature, dates, CRL']], 700, 195, { label: 'X.509 certificate issue and check' });
+DIAG.pki = () => netSVG([
+  nd('u', 60, 45, 'End entity', 'prop', 90), nd('ra', 220, 45, 'Registration Authority', '', 150), nd('ca', 410, 45, 'Certificate Authority', 'hi', 150), nd('rp', 60, 135, 'Relying party', 'prop', 100), nd('rep', 260, 135, 'Repository', '', 100), nd('crl', 440, 135, 'CRL / OCSP', 'bad', 100)],
+  [['u', 'ra', 'request + identity'], ['ra', 'ca', 'verified'], ['ca', 'u', 'certificate', 1], ['ca', 'rep', 'publish'], ['ca', 'crl', 'revoke'], ['rp', 'rep', 'fetch'], ['rp', 'crl', 'check']], 560, 170, { label: 'PKI components' });
+DIAG.kdc = () => netSVG([
+  nd('a', 80, 110, 'A', 'hi', 60), nd('b', 520, 110, 'B', 'hi', 60), nd('k', 300, 30, 'KDC (KA, KB)', 'prop', 130)],
+  [['a', 'k', '1. IDA, IDB, N1'], ['k', 'a', '2. E(KA,[Ks, N1, E(KB,[Ks, IDA])])'], ['a', 'b', '3. E(KB,[Ks, IDA])'], ['b', 'a', '4-5. nonces under Ks']], 600, 140, { label: 'Key distribution center' });
+DIAG.pkauth2 = () => netSVG([
+  nd('a', 60, 130, 'A', 'hi', 60), nd('b', 540, 130, 'B', 'hi', 60), nd('p', 300, 30, 'Public-key authority', 'prop', 160)],
+  [['a', 'p', '1. request PU(B), T1'], ['p', 'a', '2. E(PR_auth, [PU(B), req, T1])'], ['a', 'b', '3. E(PU_B, [IDA, N1])'], ['b', 'p', '4. request PU(A)'], ['p', 'b', '5. E(PR_auth, [PU(A) …])'], ['b', 'a', '6. E(PU_A, [N1, N2])']], 600, 170, { label: 'Public-key authority' });
+DIAG.pkcert = () => netSVG([
+  nd('a', 60, 120, 'A', 'hi', 60), nd('b', 540, 120, 'B', 'hi', 60), nd('ca', 300, 30, 'Certificate Authority', 'prop', 170)],
+  [['a', 'ca', 'PU_A (registered)'], ['ca', 'a', 'CA = E(PR_auth, [T, IDA, PU_A])', 1], ['a', 'b', 'send certificate CA'], ['b', 'a', 'send certificate CB']], 600, 160, { label: 'Public-key certificates' });
+DIAG.pgp = () => netSVG([
+  nd('m', 50, 25, 'M', 'prop', 40), nd('h', 130, 25, 'Hash', '', 60), nd('s', 230, 25, 'Sign PR_a', 'hi', 90), nd('z', 340, 25, 'Compress', '', 80), nd('e', 450, 25, 'Encrypt Ks', 'hi', 100), nd('r', 560, 25, 'Radix-64', '', 80), nd('o', 650, 25, 'Mail', 'prop', 50),
+  nd('ks', 450, 95, 'Session key Ks', 'prop', 120), nd('ek', 560, 95, 'Encrypt Ks with PU_b', 'hi', 150)],
+  [['m', 'h'], ['h', 's'], ['s', 'z'], ['z', 'e'], ['e', 'r'], ['r', 'o'], ['ks', 'e'], ['ks', 'ek'], ['ek', 'r']], 700, 130, { label: 'PGP sender: sign, compress, encrypt, encode' });
+DIAG.ipsec = () => netSVG([
+  nd('app', 350, 25, 'Application / TCP / UDP', 'prop', 190), nd('ah', 180, 95, 'AH: integrity + authentication', 'hi', 210), nd('esp', 520, 95, 'ESP: encryption (+ authentication)', 'hi', 230), nd('ip', 350, 165, 'IP layer + Security Association (SPI), IKE keys', '', 330)],
+  [['app', 'ah'], ['app', 'esp'], ['ah', 'ip'], ['esp', 'ip']], 700, 195, { label: 'IPsec: AH and ESP at the IP layer' });
+DIAG.ipmodes = () => netSVG([
+  nd('t0', 80, 25, 'Transport mode', 'prop', 130), nd('t1', 210, 25, 'IP header', '', 80), nd('t2', 310, 25, 'AH/ESP', 'hi', 60), nd('t3', 460, 25, 'TCP + data (protected)', 'hi', 190),
+  nd('u0', 80, 95, 'Tunnel mode', 'prop', 130), nd('u1', 210, 95, 'New IP header', 'bad', 100), nd('u2', 320, 95, 'AH/ESP', 'hi', 60), nd('u3', 520, 95, 'Original IP header + TCP + data (protected)', 'hi', 300)],
+  [], 700, 125, { label: 'IPsec transport and tunnel mode packets' });
+DIAG.tls = () => netSVG([
+  nd('c', 120, 25, 'Client', 'hi', 90), nd('s', 520, 25, 'Server', 'hi', 90), nd('c1', 120, 70, '', '', 2, 2), nd('s1', 520, 70, '', '', 2, 2), nd('c2', 120, 105, '', '', 2, 2), nd('s2', 520, 105, '', '', 2, 2), nd('c3', 120, 140, '', '', 2, 2), nd('s3', 520, 140, '', '', 2, 2), nd('c4', 120, 175, '', '', 2, 2), nd('s4', 520, 175, '', '', 2, 2), nd('c5', 120, 210, '', '', 2, 2), nd('s5', 520, 210, '', '', 2, 2)],
+  [['c1', 's1', 'ClientHello (version, random, cipher suites)'], ['s2', 'c2', 'ServerHello, Certificate, ServerHelloDone'], ['c3', 's3', 'ClientKeyExchange (pre-master), ChangeCipherSpec, Finished'], ['s4', 'c4', 'ChangeCipherSpec, Finished'], ['c5', 's5', 'Encrypted application data  ⇄']], 640, 235, { label: 'TLS handshake' });
+DIAG.dlhash = () => netSVG([
+  nd('v', 80, 30, 'Vendor: app', 'prop', 100), nd('h1', 230, 30, 'SHA-256', 'hi', 80), nd('d', 380, 30, 'Digest D (on HTTPS page)', 'prop', 170),
+  nd('u', 80, 120, 'Customer: download', 'prop', 140), nd('h2', 250, 120, 'SHA-256', 'hi', 80), nd('c', 400, 120, 'Compare with D', 'hi', 120), nd('r', 540, 120, 'Match = install', 'prop', 110)],
+  [['v', 'h1'], ['h1', 'd'], ['u', 'h2'], ['h2', 'c'], ['d', 'c', 'trusted channel', 1], ['c', 'r']], 620, 155, { label: 'Verifying a download with a published hash' });

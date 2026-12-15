@@ -30,6 +30,9 @@ export const T4 = [
       Q(2, 'Distinguish between integrity and authentication.', 'Integrity assures the data has not been altered. Authentication assures the data came from the claimed sender. A message can keep integrity yet be forged (a fresh message with a freshly computed plain hash), so authentication needs a secret key.'),
       Q(2, 'What is a replay attack and how is it prevented?', 'The attacker records a valid message and resends it later. It is prevented with sequence numbers, timestamps or nonces.'),
       Q(5, 'List and explain the attacks that threaten message authentication.', 'Eight-row attack table above, each in one line, plus which service counters each.'),
+      Q(2, 'Define message integrity.', '<p>Message integrity is the assurance that a message has not been altered, inserted, deleted or reordered between sender and receiver. It is checked with a hash, a MAC or a digital signature.</p>'),
+      Q(2, 'Mention any two real time examples for authentication.', '<p>(1) Logging in to online banking with a password and a one-time password (OTP) sent to the phone. (2) A browser verifying a website’s TLS certificate (HTTPS padlock). Others: fingerprint unlock, UPI PIN, ATM card with PIN.</p>'),
+      Q(2, 'Differentiate encryption and hashing.', '<table><tr><th>Encryption</th><th>Hashing</th></tr><tr><td>Two-way: can be decrypted with the key</td><td>One-way: cannot be reversed</td></tr><tr><td>Uses a key</td><td>No key (a MAC is a keyed hash)</td></tr><tr><td>Output length varies with input</td><td>Fixed-length digest</td></tr><tr><td>Gives confidentiality</td><td>Gives integrity</td></tr></table>'),
     ],
   },
   {
@@ -418,6 +421,40 @@ Verify:
       Q(5, 'Write the DSA signing and verification equations.', 'r = (g^k mod p) mod q; s = k⁻¹(H(M) + xr) mod q. w = s⁻¹; u₁ = H(M)w; u₂ = rw; v = (g^u₁ y^u₂ mod p) mod q; accept if v = r.'),
       Q(8, 'Explain the Digital Signature Standard with the signing and verifying process.', '<p>Overview and diagram (2). Parameters p, q, g, x, y (2). Signing (2). Verifying (2). Add the worked example if time permits.</p>'),
       Q(16, 'Explain DSA in detail, prove verification works and compare it with RSA signatures.', '<p>Parameters (3). Signing (3). Verification (3). Worked example (4). Role of k (1). RSA vs DSS table (2).</p>'),
+    ],
+  },
+  {
+    id: 'm4-11', mod: 'm4', title: 'Digital signature in elliptic curve cryptography (ECDSA)', pr: 'Very High',
+    tags: 'ecdsa elliptic curve digital signature r s base point order n private key hash worked example',
+    body: `
+<div class="def"><b>ECDSA</b> is the DSA signature scheme carried over to an elliptic curve group. The security is the elliptic curve discrete logarithm problem; a 256-bit curve gives security comparable to 3072-bit RSA with a much shorter key and signature.</div>
+<h2>Domain parameters and keys</h2>
+<ul><li>Curve E over F<sub>p</sub>, a base point <b>G</b> of prime order <b>n</b>.</li><li><b>Private key d</b>: random integer in [1, n−1]. <b>Public key Q = d·G</b>.</li></ul>
+<h2>Signature generation</h2>
+<ol><li>e = H(M) (hash, truncated to the bit length of n).</li><li>Pick a random <b>k</b> in [1, n−1]; compute the point (x₁, y₁) = k·G.</li><li><b>r = x₁ mod n</b> (if r = 0 pick another k).</li><li><b>s = k⁻¹ (e + d·r) mod n</b> (if s = 0 pick another k).</li><li>Signature = <b>(r, s)</b>.</li></ol>
+<h2>Verification</h2>
+<ol><li>Check 1 ≤ r, s ≤ n−1.</li><li>e = H(M); <b>w = s⁻¹ mod n</b>.</li><li><b>u₁ = e·w mod n, u₂ = r·w mod n</b>.</li><li>Compute <b>X = u₁·G + u₂·Q</b>; if X = O reject.</li><li>Accept if <b>X<sub>x</sub> mod n = r</b>.</li></ol>
+<p><b>Why it works:</b> u₁G + u₂Q = (u₁ + u₂d)G = w(e + rd)G = k·G, and the x-coordinate is r.</p>
+<h2>Worked example (small curve)</h2>
+<p>Curve <b>y² = x³ + 2x + 2 over F₁₇</b>, base point <b>G = (5, 1)</b> of order <b>n = 19</b>. Multiples of G: 1G (5,1); 2G (6,3); 3G (10,6); 4G (3,1); 5G (9,16); 6G (16,13); 7G (0,6); 8G (13,7); 9G (7,6); 10G (7,11).</p>
+<table><tr><th>Step</th><th>Working</th></tr>
+<tr><td>Private key, public key</td><td>d = 7, Q = 7G = <b>(0, 6)</b></td></tr>
+<tr><td>Message hash</td><td>e = 26 (given; e mod 19 = 7)</td></tr>
+<tr><td>Choose k</td><td>k = 10, k·G = 10G = (7, 11)</td></tr>
+<tr><td>r</td><td>r = 7 mod 19 = <b>7</b></td></tr>
+<tr><td>k⁻¹ mod 19</td><td>10 × 2 = 20 ≡ 1, so k⁻¹ = 2</td></tr>
+<tr><td>s</td><td>s = 2 (26 + 7·7) mod 19 = 2 × 75 mod 19 = 150 mod 19 = <b>17</b></td></tr>
+<tr><td>Signature</td><td><b>(r, s) = (7, 17)</b></td></tr>
+<tr><td>Verify: w = s⁻¹ mod 19</td><td>17 × 9 = 153 = 8·19 + 1, so w = 9</td></tr>
+<tr><td>u₁, u₂</td><td>u₁ = 26 × 9 mod 19 = 6; u₂ = 7 × 9 mod 19 = 6</td></tr>
+<tr><td>X = u₁G + u₂Q</td><td>6G + 6Q = (16, 13) + (3, 1) = <b>(7, 11)</b></td></tr>
+<tr><td>Check</td><td>X<sub>x</sub> mod 19 = 7 = r, so the signature is <b>valid</b></td></tr></table>
+<p>(Every point and the check were computed by program.)</p>
+<div class="warn"><b>Never reuse k.</b> Two signatures with the same k reveal k and then the private key d (this broke the PlayStation 3 and some Bitcoin wallets). Use a good random generator or deterministic k (RFC 6979).</div>`,
+    qa: [
+      Q(5, 'Write the ECDSA signature generation and verification steps.', '<p>Generation: e = H(M); random k; (x₁, y₁) = kG; r = x₁ mod n; s = k⁻¹(e + dr) mod n; signature (r, s). Verification: w = s⁻¹, u₁ = ew, u₂ = rw, X = u₁G + u₂Q, accept if x(X) mod n = r.</p>'),
+      Q(8, 'Explain the digital signature mechanism in Elliptic Curve Cryptography with suitable example.', `<p><b>Mechanism (4).</b> Parameters (curve, G, n), keys d and Q = dG, generation and verification as in the notes; why it works.</p>
+<p><b>Example (4).</b> Curve y² = x³ + 2x + 2 mod 17, G = (5, 1), n = 19, d = 7, Q = (0, 6), e = 26, k = 10. kG = (7, 11) so r = 7; s = 10⁻¹(26 + 49) mod 19 = 2 × 75 mod 19 = 17. Signature (7, 17). Verify: w = 9, u₁ = 6, u₂ = 6, 6G + 6Q = (16, 13) + (3, 1) = (7, 11), x mod 19 = 7 = r. Valid.</p>`),
     ],
   },
   {

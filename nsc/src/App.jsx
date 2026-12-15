@@ -4,11 +4,12 @@ import { T, store } from './lib.js';
 import CourseSwitch from './components/CourseSwitch.jsx';
 import Visits from './components/Visits.jsx';
 import Tutor, { useTutor } from './components/Tutor.jsx';
-import { AllView, Home, PaperView, Topic } from './components/Views.jsx';
+import { AllView, Home, PaperView, SemView, Topic } from './components/Views.jsx';
+import { ClockChip, ClockPanel, daysToExam, useStudyClock } from './components/StudyClock.jsx';
 
 const routeOf = () => {
   const id = (location.hash || '#home').slice(1);
-  return id === 'all' || id === 'paper' || T.some((t) => t.id === id) ? id : 'home';
+  return id === 'all' || id === 'paper' || id === 'sem' || T.some((t) => t.id === id) ? id : 'home';
 };
 
 export default function App() {
@@ -20,6 +21,18 @@ export default function App() {
   const search = useRef(null);
   const tutor = useTutor(cur);
   const topic = T.find((t) => t.id === cur);
+  const clock = useStudyClock();
+  const [clockOpen, setClockOpen] = useState(false);
+  const [readPct, setReadPct] = useState(0);
+  const days = daysToExam();
+
+  useEffect(() => { if (clock.mode !== 'focus' && clock.running) setClockOpen(true); }, [clock.mode]);
+
+  useEffect(() => {
+    const on = () => { const h = document.documentElement; const max = h.scrollHeight - innerHeight; setReadPct(max > 0 ? Math.min(100, (scrollY / max) * 100) : 0); };
+    on(); addEventListener('scroll', on, { passive: true }); addEventListener('resize', on);
+    return () => { removeEventListener('scroll', on); removeEventListener('resize', on); };
+  }, [cur]);
 
   /* hash routing; #q-… links open and scroll to a paper answer without changing the view */
   useEffect(() => {
@@ -45,7 +58,7 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    document.title = (topic ? topic.title + ' · ' : cur === 'paper' ? 'Last year’s paper · ' : '') + 'NSC CAT-2 notes';
+    document.title = (topic ? topic.title + ' · ' : '') + 'NSC semester notes';
     setRailOpen(false);
     scrollTo(0, 0);
   }, [cur, topic]);
@@ -57,6 +70,7 @@ export default function App() {
       const i = T.findIndex((t) => t.id === cur);
       if (e.key === 'j' && T[i + 1]) location.hash = '#' + T[i + 1].id;
       if (e.key === 'k' && T[i - 1]) location.hash = '#' + T[i - 1].id;
+      if (e.key === 'p') setClockOpen((o) => !o);
       if (e.key === '/') {
         e.preventDefault();
         search.current?.focus();
@@ -74,7 +88,7 @@ export default function App() {
   };
 
   const f = query.trim().toLowerCase();
-  const crumb = cur === 'paper' ? 'Last year’s paper (Oct 2025)' : cur === 'all' ? 'All notes, one page' : topic ? `${MODS[topic.mod]}  /  ${topic.title}` : 'CSD 3103 CAT-2 notes';
+  const crumb = cur === 'sem' ? 'Semester paper (Dec 2025)' : cur === 'paper' ? 'CAT-2 paper (Oct 2025)' : cur === 'all' ? 'All notes, one page' : topic ? `${MODS[topic.mod]}  /  ${topic.title}` : 'CSD 3103 semester notes';
   const pct = Math.round((done.size / T.length) * 100);
   const sections = Object.keys(MODS)
     .map((m) => [m, T.filter((t) => t.mod === m && (!f || (t.title + ' ' + t.tags + ' ' + t.text).toLowerCase().includes(f)))])
@@ -86,13 +100,15 @@ export default function App() {
       <div className="shell">
         <aside className={'rail' + (railOpen ? ' open' : '')} aria-label="Topics">
           <div className="brand" role="link" tabIndex={0} onClick={() => (location.hash = '#home')} onKeyDown={(e) => e.key === 'Enter' && (location.hash = '#home')}>
-            NSC CAT-2<small>CSD 3103 · Modules III and IV</small>
+            NSC Semester<small>CSD 3103 · Modules I–V</small>
           </div>
+          {days >= 0 && <div className={'exam' + (days <= 3 ? ' soon' : '')}><b>{days === 0 ? 'Exam today' : days === 1 ? '1 day' : days + ' days'}</b><span>{days === 0 ? '9:15 to 12:30. Read the question twice. All the best.' : 'to the semester exam · 16 Dec, 9:15 AM'}</span></div>}
           <div className="prog"><div className="bar"><i style={{ width: pct + '%' }} /></div><span>{done.size} of {T.length} topics done</span></div>
           <input ref={search} type="search" placeholder="Search topics and notes" aria-label="Search notes" value={query} onChange={(e) => setQuery(e.target.value)} />
           <nav className="nav">
             <h4>Revision</h4>
-            <a href="#paper" aria-current={cur === 'paper' ? 'page' : undefined}><span className="ck sq" /><span>Last year’s paper and answers</span><span className="vh" title="Very high priority" /></a>
+            <a href="#sem" aria-current={cur === 'sem' ? 'page' : undefined}><span className="ck sq" /><span>Semester paper Dec 2025, solved</span><span className="vh" title="Very high priority" /></a>
+            <a href="#paper" aria-current={cur === 'paper' ? 'page' : undefined}><span className="ck sq" /><span>CAT-2 paper Oct 2025, solved</span></a>
             <a href="#all" aria-current={cur === 'all' ? 'page' : undefined}><span className="ck sq" /><span>All notes, one page</span></a>
             {sections.map(([m, items]) => (
               <div key={m} style={{ display: 'contents' }}>
@@ -107,25 +123,28 @@ export default function App() {
             ))}
             {!sections.length && <p className="hint">No topic matches. Try another word.</p>}
           </nav>
-          <p className="hint">Red dot = very high priority. Keys: j next, k previous, / search.</p>
+          <p className="hint">Red dot = very high priority. Keys: j next, k previous, / search, p study clock.</p>
         </aside>
         <div className={'scrim' + (railOpen ? ' on' : '')} onClick={() => setRailOpen(false)} />
         <main>
           <div className="top">
             <button className="btn" id="menu" aria-label="Open topics" onClick={() => setRailOpen(true)}>Topics</button>
             <div className="crumb">{crumb}</div>
+            <ClockChip clock={clock} onOpen={() => setClockOpen(true)} />
             <CourseSwitch current="nsc" />
             <button className="btn sm" onClick={() => setTheme(theme === 'night' ? 'day' : 'night')}>{theme === 'night' ? 'Day paper' : 'Night paper'}</button>
             <button className="btn sm acct-top" onClick={tutor.acctClick}>{tutor.acct.label}</button>
             <button className="btn pri" onClick={() => tutor.setOpen(!tutor.open)}>Ask tutor</button>
+            <div className="readbar" aria-hidden="true"><i style={{ width: readPct + '%' }} /></div>
           </div>
           <article className="sheet" id="view" key={cur}>
-            {cur === 'paper' ? <PaperView /> : cur === 'all' ? <AllView /> : topic ? <Topic t={topic} done={done} onToggleDone={toggleDone} onPractice={tutor.practice} /> : <Home />}
+            {cur === 'sem' ? <SemView /> : cur === 'paper' ? <PaperView /> : cur === 'all' ? <AllView /> : topic ? <Topic t={topic} done={done} onToggleDone={toggleDone} onPractice={tutor.practice} /> : <Home done={done} />}
           </article>
           <footer className="foot"><Visits site="nsc" /></footer>
         </main>
       </div>
       <Tutor tutor={tutor} />
+      <ClockPanel clock={clock} open={clockOpen} onClose={() => setClockOpen(false)} />
     </>
   );
 }
