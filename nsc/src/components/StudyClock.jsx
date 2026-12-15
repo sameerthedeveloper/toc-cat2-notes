@@ -108,7 +108,7 @@ export function ClockChip({ clock, onOpen }) {
   const isBreak = clock.mode !== 'focus';
   return (
     <button className={'btn sm clockchip' + (clock.running ? ' on' : '') + (isBreak ? ' brk' : '')} onClick={onOpen} aria-label={`Study clock: ${MODES[clock.mode].label}, ${clock.mmss(clock.remaining)} left`}>
-      <span className="dot" aria-hidden="true" />{clock.running || clock.remaining < clock.total ? clock.mmss(clock.remaining) : <><span className="cw">Study clock</span><span className="cs">Study</span></>}
+      <span className="dot" aria-hidden="true" />{clock.running || clock.remaining < clock.total ? clock.mmss(clock.remaining) : 'Study clock'}
     </button>
   );
 }
