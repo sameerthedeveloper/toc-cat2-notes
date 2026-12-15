@@ -134,6 +134,7 @@ export default function App() {
             <a className="brand" href="#home">
               NSC Semester<small>CSD 3103 · Modules I–V</small>
             </a>
+            <button type="button" className="railclose" aria-label="Close topics" onClick={() => setRailOpen(false)}>Close</button>
             <div className="railstats">
               {days >= 0 && <div className={'exam' + (days <= 3 ? ' soon' : '')}><b>{days === 0 ? 'Today' : days === 1 ? '1 day' : days + ' days'}</b><span>{days === 0 ? 'exam 9:15 to 12:30' : 'to exam · 16 Dec, 9:15'}</span></div>}
               <div className="prog" role="group" aria-label="Progress"><div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={T.length} aria-valuenow={done.size} aria-label="Topics done"><i style={{ width: pct + '%' }} /></div><span>{done.size} of {T.length} done</span></div>
