@@ -19,6 +19,19 @@ export default function App() {
   const [done, setDone] = useState(() => new Set(store.get('nsc-done', [])));
   const [theme, setTheme] = useState(() => store.get('nsc-theme', 'day'));
   const [query, setQuery] = useState('');
+  const [openMods, setOpenMods] = useState(() => store.get('nsc-mods', {}));
+  useEffect(() => { store.set('nsc-mods', openMods); }, [openMods]);
+  const [lastId, setLastId] = useState(() => store.get('nsc-last', ''));
+  const [onlyTop, setOnlyTop] = useState(() => store.get('nsc-top', false));
+  useEffect(() => { store.set('nsc-top', onlyTop); }, [onlyTop]);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => { const a = document.querySelector('.nav a[aria-current=page]'); if (a) a.scrollIntoView({ block: 'nearest' }); });
+    return () => cancelAnimationFrame(id);
+  }, [cur]);
+  useEffect(() => {
+    const t = T.find((x) => x.id === cur);
+    if (t) { setLastId(t.id); store.set('nsc-last', t.id); setOpenMods((o) => (o[t.mod] === false || o[t.mod] === undefined ? { ...o, [t.mod]: true } : o)); }
+  }, [cur]);
   const [railOpen, setRailOpen] = useState(false);
   const search = useRef(null);
   const tutor = useTutor(cur);
@@ -102,10 +115,14 @@ export default function App() {
   };
 
   const f = query.trim().toLowerCase();
+  const isOpen = (m) => !!f || onlyTop || (openMods[m] !== undefined ? openMods[m] : !!topic && topic.mod === m);
+  const anyOpen = Object.keys(MODS).some((m) => T.some((t) => t.mod === m) && isOpen(m));
+  const setAllMods = (v) => setOpenMods(Object.fromEntries(Object.keys(MODS).map((m) => [m, v])));
+  const last = T.find((t) => t.id === lastId);
   const crumb = cur === 'sem' ? 'Semester paper (Dec 2025)' : cur === 'paper' ? 'CAT-2 paper (Oct 2025)' : cur === 'all' ? 'All notes, one page' : topic ? `${MODS[topic.mod]}  /  ${topic.title}` : 'CSD 3103 semester notes';
   const pct = Math.round((done.size / T.length) * 100);
   const sections = Object.keys(MODS)
-    .map((m) => [m, T.filter((t) => t.mod === m && (!f || (t.title + ' ' + t.tags + ' ' + t.text).toLowerCase().includes(f)))])
+    .map((m) => [m, T.filter((t) => t.mod === m && (!onlyTop || t.pr === 'Very High') && (!f || (t.title + ' ' + t.tags + ' ' + t.text).toLowerCase().includes(f)))])
     .filter(([, items]) => items.length);
 
   return (
@@ -113,31 +130,55 @@ export default function App() {
       <a className="skip" href="#view" onClick={(e) => { e.preventDefault(); const v = document.getElementById('view'); if (v) { v.focus(); v.scrollIntoView(); } }}>Skip to content</a>
       <div className="shell">
         <aside className={'rail' + (railOpen ? ' open' : '')} aria-label="Topics">
-          <a className="brand" href="#home">
-            NSC Semester<small>CSD 3103 · Modules I–V</small>
-          </a>
-          {days >= 0 && <div className={'exam' + (days <= 3 ? ' soon' : '')}><b>{days === 0 ? 'Exam today' : days === 1 ? '1 day' : days + ' days'}</b><span>{days === 0 ? '9:15 to 12:30. Read the question twice. All the best.' : 'to the semester exam · 16 Dec, 9:15 AM'}</span></div>}
-          <div className="prog"><div className="bar"><i style={{ width: pct + '%' }} /></div><span>{done.size} of {T.length} topics done</span></div>
-          <input ref={search} type="search" placeholder="Search topics and notes" aria-label="Search notes" value={query} onChange={(e) => setQuery(e.target.value)} />
-          <nav className="nav">
+          <div className="railhead">
+            <a className="brand" href="#home">
+              NSC Semester<small>CSD 3103 · Modules I–V</small>
+            </a>
+            <div className="railstats">
+              {days >= 0 && <div className={'exam' + (days <= 3 ? ' soon' : '')}><b>{days === 0 ? 'Today' : days === 1 ? '1 day' : days + ' days'}</b><span>{days === 0 ? 'exam 9:15 to 12:30' : 'to exam · 16 Dec, 9:15'}</span></div>}
+              <div className="prog" role="group" aria-label="Progress"><div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={T.length} aria-valuenow={done.size} aria-label="Topics done"><i style={{ width: pct + '%' }} /></div><span>{done.size} of {T.length} done</span></div>
+            </div>
+            {last && last.id !== cur && (
+              <a className="resume" href={'#' + last.id}><span className="rl">Continue</span><span className="rt">{last.title}</span></a>
+            )}
+            <input ref={search} type="search" placeholder="Search topics and notes" aria-label="Search notes" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <div className="railtools">
+              <button type="button" className="topbtn" aria-pressed={onlyTop} onClick={() => setOnlyTop(!onlyTop)}>
+                <span className="star" aria-hidden="true">★</span> Must-know <span className="cnt">{T.filter((t) => t.pr === 'Very High').length}</span>
+              </button>
+              <button type="button" className="textbtn" onClick={() => setAllMods(!anyOpen)}>{anyOpen ? 'Collapse all' : 'Expand all'}</button>
+            </div>
+          </div>
+          <nav className="nav" aria-label="Topics by module">
             <h4>Revision</h4>
-            <a href="#sem" aria-current={cur === 'sem' ? 'page' : undefined}><span className="ck sq" /><span>Semester paper Dec 2025, solved</span><span className="vh" title="Very high priority" /></a>
+            <a href="#sem" aria-current={cur === 'sem' ? 'page' : undefined}><span className="ck sq" /><span>Semester paper Dec 2025, solved</span></a>
             <a href="#paper" aria-current={cur === 'paper' ? 'page' : undefined}><span className="ck sq" /><span>CAT-2 paper Oct 2025, solved</span></a>
             <a href="#all" aria-current={cur === 'all' ? 'page' : undefined}><span className="ck sq" /><span>All notes, one page</span></a>
-            {sections.map(([m, items]) => (
-              <div key={m} style={{ display: 'contents' }}>
-                <h4>{MODS[m]}</h4>
-                {items.map((t) => (
-                  <a key={t.id} href={'#' + t.id} className={done.has(t.id) ? 'done' : ''} aria-current={cur === t.id ? 'page' : undefined}>
-                    <span className="ck" /><span>{t.title}</span>
-                    {t.pr === 'Very High' && <span className="vh" title="Very high priority" />}
-                  </a>
-                ))}
-              </div>
-            ))}
+            {sections.map(([m, items]) => {
+              const all = T.filter((t) => t.mod === m);
+              const nd = all.filter((t) => done.has(t.id)).length;
+              const must = all.filter((t) => t.pr === 'Very High').length;
+              return (
+                <details key={m} className="mod" open={isOpen(m)} onToggle={(e) => { const v = e.currentTarget.open; if (v !== isOpen(m)) setOpenMods((o) => ({ ...(o || {}), [m]: v })); }}>
+                  <summary>
+                    <span className="mtitle">{MODS[m]}</span>
+                    <span className="mcount" title={nd + ' of ' + all.length + ' done'}>{must > 0 && <span className="mstar" aria-hidden="true">★{must}</span>}<span className={nd === all.length ? 'all' : ''}>{nd}/{all.length}</span></span>
+                  </summary>
+                  <div className="modlist">
+                    {items.map((t) => (
+                      <a key={t.id} href={'#' + t.id} className={(done.has(t.id) ? 'done' : '') + (t.pr === 'Very High' ? ' pr-vh' : t.pr === 'High' ? ' pr-h' : '')} aria-current={cur === t.id ? 'page' : undefined}>
+                        <span className="ck" aria-hidden="true" /><span>{t.title}{done.has(t.id) && <span className="sr"> (done)</span>}</span>
+                        {t.pr === 'Very High' && <span className="prchip" title="Must-know"><span aria-hidden="true">★</span><span className="sr"> Very high priority</span></span>}
+                        {t.pr === 'High' && <span className="sr">High priority</span>}
+                      </a>
+                    ))}
+                  </div>
+                </details>
+              );
+            })}
             {!sections.length && <p className="hint">No topic matches. Try another word.</p>}
           </nav>
-          <p className="hint">Red dot = very high priority. Keys: j next, k previous, / search, p study clock.</p>
+          <p className="hint railfoot">★ = must-know topic. Keys: j next, k previous, / search, p study clock.</p>
         </aside>
         <div className={'scrim' + (railOpen ? ' on' : '')} onClick={() => setRailOpen(false)} />
         <main>
