@@ -129,10 +129,14 @@ export function netSVG(nodes, edges, W, H, opt = {}) {
   const clip = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y; const aw = (a.w || nw) / 2, ah = (a.h || nh) / 2; const t = Math.min(dx ? aw / Math.abs(dx) : 1e9, dy ? ah / Math.abs(dy) : 1e9); return [a.x + dx * t, a.y + dy * t]; };
   const uid = ++netUid;
   let s = `<svg class="net" viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="${opt.label || 'diagram'}"><defs><marker id="ar${uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>`;
-  edges.forEach(([f, t, l, d]) => {
-    const a = N[f], b = N[t]; const [x1, y1] = clip(a, b), [x2, y2] = clip(b, a);
+  const pairKey = (f, t) => [f, t].sort().join('|');
+  const seen = {}; const dirSeen = {}; const cnt = {}; edges.forEach(([f, t]) => { const k = pairKey(f, t); cnt[k] = (cnt[k] || 0) + 1; });
+  edges.forEach(([f, t, l, d, ox = 0, oy = 0]) => {
+    const a = N[f], b = N[t]; let [x1, y1] = clip(a, b), [x2, y2] = clip(b, a);
+    const k = pairKey(f, t); const idx = seen[k] = (seen[k] || 0) + 1; let lab = -5;
+    if (cnt[k] > 1) { const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1; const dk = f + '>' + t; const dn = dirSeen[dk] = (dirSeen[dk] || 0) + 1; const side = dn === 1 ? 1 : -1; const nx = (-dy / len) * 9 * side, ny = (dx / len) * 9 * side; x1 += nx; y1 += ny; x2 += nx; y2 += ny; lab = ny > 0.5 ? 15 : -5; }
     s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${d ? 'stroke-dasharray="5 4"' : ''} marker-end="url(#ar${uid})"/>`;
-    if (l) s += `<text class="el" x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 5}" text-anchor="middle">${l}</text>`;
+    if (l) s += `<text class="el" x="${(x1 + x2) / 2 + ox}" y="${(y1 + y2) / 2 + lab + oy}" text-anchor="middle">${l}</text>`;
   });
   nodes.forEach((n) => { const w = n.w || nw, h = n.h || nh; s += `<g class="nd ${n.c || ''}"><rect x="${n.x - w / 2}" y="${n.y - h / 2}" width="${w}" height="${h}" rx="${n.r ?? 4}"/><text x="${n.x}" y="${n.y + 4}" text-anchor="middle">${n.t}</text></g>`; });
   return s + '</svg>';
@@ -226,7 +230,7 @@ DIAG.cfb = () => modeLane('CFB mode', [
   nd('iv', 45, 30, 'IV', 'prop', 40), nd('e1', 150, 30, 'Encrypt K', 'hi', 90), nd('x1', 150, 90, '⊕', '', 36), nd('p1', 60, 90, 'P1', 'prop', 50), nd('c1', 150, 150, 'C1', 'prop', 50),
   nd('e2', 350, 30, 'Encrypt K', 'hi', 90), nd('x2', 350, 90, '⊕', '', 36), nd('p2', 270, 90, 'P2', 'prop', 50), nd('c2', 350, 150, 'C2', 'prop', 50),
   nd('e3', 550, 30, 'Encrypt K', 'hi', 90), nd('x3', 550, 90, '⊕', '', 36), nd('p3', 470, 90, 'P3', 'prop', 50), nd('c3', 550, 150, 'C3', 'prop', 50)],
-  [['iv', 'e1'], ['e1', 'x1'], ['p1', 'x1'], ['x1', 'c1'], ['c1', 'e2', 'feedback', 1], ['e2', 'x2'], ['p2', 'x2'], ['x2', 'c2'], ['c2', 'e3', 'feedback', 1], ['e3', 'x3'], ['p3', 'x3'], ['x3', 'c3']], 180);
+  [['iv', 'e1'], ['e1', 'x1'], ['p1', 'x1'], ['x1', 'c1'], ['c1', 'e2', 'feedback', 1, -52, 0], ['e2', 'x2'], ['p2', 'x2'], ['x2', 'c2'], ['c2', 'e3', 'feedback', 1, -52, 0], ['e3', 'x3'], ['p3', 'x3'], ['x3', 'c3']], 180);
 DIAG.ofb = () => modeLane('OFB mode', [
   nd('iv', 45, 30, 'IV', 'prop', 40), nd('e1', 150, 30, 'Encrypt K', 'hi', 90), nd('x1', 150, 90, '⊕', '', 36), nd('p1', 60, 90, 'P1', 'prop', 50), nd('c1', 150, 150, 'C1', 'prop', 50),
   nd('e2', 350, 30, 'Encrypt K', 'hi', 90), nd('x2', 350, 90, '⊕', '', 36), nd('p2', 270, 90, 'P2', 'prop', 50), nd('c2', 350, 150, 'C2', 'prop', 50),
@@ -237,27 +241,38 @@ DIAG.ctr = () => modeLane('CTR mode', [
   nd('t2', 350, 20, 'Counter 2', 'prop', 80), nd('e2', 350, 70, 'Encrypt K', 'hi', 90), nd('x2', 350, 115, '⊕', '', 36), nd('p2', 270, 115, 'P2', 'prop', 50), nd('c2', 350, 160, 'C2', 'prop', 50),
   nd('t3', 550, 20, 'Counter 3', 'prop', 80), nd('e3', 550, 70, 'Encrypt K', 'hi', 90), nd('x3', 550, 115, '⊕', '', 36), nd('p3', 470, 115, 'P3', 'prop', 50), nd('c3', 550, 160, 'C3', 'prop', 50)],
   [['t1', 'e1'], ['e1', 'x1'], ['p1', 'x1'], ['x1', 'c1'], ['t2', 'e2'], ['e2', 'x2'], ['p2', 'x2'], ['x2', 'c2'], ['t3', 'e3'], ['e3', 'x3'], ['p3', 'x3'], ['x3', 'c3']], 190);
-DIAG.kerberos = () => netSVG([
-  nd('c', 60, 110, 'Client C', 'hi', 90), nd('as', 270, 40, 'Authentication Server', 'prop', 160), nd('tgs', 270, 180, 'Ticket-Granting Server', 'prop', 170), nd('v', 560, 110, 'Application Server V', 'hi', 160), nd('kdc', 270, 110, 'KDC', '', 50)],
-  [['c', 'as', '1. ID, TGS, TS'], ['as', 'c', '2. TGT + E(Kc, Kc,tgs)'], ['c', 'tgs', '3. TGT + Authenticator'], ['tgs', 'c', '4. Service ticket'], ['c', 'v', '5. Ticket + Authenticator'], ['v', 'c', '6. E(Kc,v, TS+1)']], 700, 215, { label: 'Kerberos: six messages' });
+DIAG.kerberos = () => {
+  const uid = ++netUid; const W = 700, H = 300;
+  const box = (x, y, w, h, t, c) => `<g class="nd ${c}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/><text x="${x + w / 2}" y="${y + h / 2 + 4}" text-anchor="middle">${t}</text></g>`;
+  const rows = [[50, 'Authentication Server', '1. ID, TGS, TS', '2. TGT + E(Kc, Kc,tgs)'], [150, 'Ticket-Granting Server', '3. TGT + Authenticator', '4. Service ticket'], [250, 'Application Server V', '5. Ticket + Authenticator', '6. E(Kc,v, TS+1)']];
+  let s = `<svg class="net" viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="Kerberos: six messages between client, authentication server, ticket-granting server and application server"><defs><marker id="ar${uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>`;
+  s += `<rect x="410" y="8" width="270" height="184" rx="6" fill="none" stroke="currentColor" stroke-dasharray="5 4" opacity=".55"/><text class="el" x="420" y="24" text-anchor="start">KDC</text>`;
+  rows.forEach(([y, name, fwd, back], k) => {
+    s += `<line x1="125" y1="${y - 9}" x2="425" y2="${y - 9}" marker-end="url(#ar${uid})"/><text class="el" x="275" y="${y - 14}" text-anchor="middle">${fwd}</text>`;
+    s += `<line x1="425" y1="${y + 11}" x2="125" y2="${y + 11}" marker-end="url(#ar${uid})"/><text class="el" x="275" y="${y + 25}" text-anchor="middle">${back}</text>`;
+    s += box(425, y - 20, 240, 40, name, k === 2 ? 'hi' : 'prop');
+  });
+  s += box(25, 100, 100, 100, 'Client C', 'hi');
+  return s + '</svg>';
+};
 DIAG.x509 = () => netSVG([
   nd('ca', 350, 30, 'Certificate Authority (private key signs)', 'hi', 280), nd('c', 350, 100, 'X.509 certificate: version, serial, algorithm, issuer, validity, subject, public key, signature', 'prop', 640), nd('u', 120, 165, 'Subject (key owner)', '', 150), nd('v', 580, 165, 'Verifier (CA public key)', 'hi', 170)],
   [['ca', 'c', 'signs'], ['c', 'u', 'issued to'], ['c', 'v', 'checks signature, dates, CRL']], 700, 195, { label: 'X.509 certificate issue and check' });
 DIAG.pki = () => netSVG([
-  nd('u', 60, 45, 'End entity', 'prop', 90), nd('ra', 220, 45, 'Registration Authority', '', 150), nd('ca', 410, 45, 'Certificate Authority', 'hi', 150), nd('rp', 60, 135, 'Relying party', 'prop', 100), nd('rep', 260, 135, 'Repository', '', 100), nd('crl', 440, 135, 'CRL / OCSP', 'bad', 100)],
-  [['u', 'ra', 'request + identity'], ['ra', 'ca', 'verified'], ['ca', 'u', 'certificate', 1], ['ca', 'rep', 'publish'], ['ca', 'crl', 'revoke'], ['rp', 'rep', 'fetch'], ['rp', 'crl', 'check']], 560, 170, { label: 'PKI components' });
+  nd('u', 70, 110, 'End entity', 'prop', 100), nd('ra', 290, 35, 'Registration Authority', '', 160), nd('ca', 560, 110, 'Certificate Authority', 'hi', 160), nd('rp', 150, 235, 'Relying party', 'prop', 110), nd('rep', 390, 190, 'Repository', '', 100), nd('crl', 620, 215, 'CRL / OCSP', 'bad', 100)],
+  [['u', 'ra', 'request + identity', 0, -45, 0], ['ra', 'ca', 'verified', 0, 40, 0], ['ca', 'u', 'certificate', 1], ['ca', 'rep', 'publish', 0, 10, 0], ['ca', 'crl', 'revoke', 0, 28, 0], ['rp', 'rep', 'fetch'], ['rp', 'crl', 'check', 0, 0, 16]], 720, 265, { label: 'PKI components' });
 DIAG.kdc = () => netSVG([
   nd('a', 80, 110, 'A', 'hi', 60), nd('b', 520, 110, 'B', 'hi', 60), nd('k', 300, 30, 'KDC (KA, KB)', 'prop', 130)],
-  [['a', 'k', '1. IDA, IDB, N1'], ['k', 'a', '2. E(KA,[Ks, N1, E(KB,[Ks, IDA])])'], ['a', 'b', '3. E(KB,[Ks, IDA])'], ['b', 'a', '4-5. nonces under Ks']], 600, 140, { label: 'Key distribution center' });
+  [['a', 'k', '1. IDA, IDB, N1', 0, -75, 0], ['k', 'a', '2. E(KA,[Ks, N1, E(KB,[Ks, IDA])])'], ['a', 'b', '3. E(KB,[Ks, IDA])'], ['b', 'a', '4-5. nonces under Ks']], 600, 140, { label: 'Key distribution center' });
 DIAG.pkauth2 = () => netSVG([
   nd('a', 60, 130, 'A', 'hi', 60), nd('b', 540, 130, 'B', 'hi', 60), nd('p', 300, 30, 'Public-key authority', 'prop', 160)],
-  [['a', 'p', '1. request PU(B), T1'], ['p', 'a', '2. E(PR_auth, [PU(B), req, T1])'], ['a', 'b', '3. E(PU_B, [IDA, N1])'], ['b', 'p', '4. request PU(A)'], ['p', 'b', '5. E(PR_auth, [PU(A) …])'], ['b', 'a', '6. E(PU_A, [N1, N2])']], 600, 170, { label: 'Public-key authority' });
+  [['a', 'p', '1. request PU(B), T1', 0, -80, 0], ['p', 'a', '2. E(PR_auth, [PU(B), req, T1])'], ['a', 'b', '3. E(PU_B, [IDA, N1])'], ['b', 'p', '4. request PU(A)'], ['p', 'b', '5. E(PR_auth, [PU(A) …])', 0, 85, 0], ['b', 'a', '6. E(PU_A, [N1, N2])']], 600, 170, { label: 'Public-key authority' });
 DIAG.pkcert = () => netSVG([
   nd('a', 60, 120, 'A', 'hi', 60), nd('b', 540, 120, 'B', 'hi', 60), nd('ca', 300, 30, 'Certificate Authority', 'prop', 170)],
   [['a', 'ca', 'PU_A (registered)'], ['ca', 'a', 'CA = E(PR_auth, [T, IDA, PU_A])', 1], ['a', 'b', 'send certificate CA'], ['b', 'a', 'send certificate CB']], 600, 160, { label: 'Public-key certificates' });
 DIAG.pgp = () => netSVG([
   nd('m', 50, 25, 'M', 'prop', 40), nd('h', 130, 25, 'Hash', '', 60), nd('s', 230, 25, 'Sign PR_a', 'hi', 90), nd('z', 340, 25, 'Compress', '', 80), nd('e', 450, 25, 'Encrypt Ks', 'hi', 100), nd('r', 560, 25, 'Radix-64', '', 80), nd('o', 650, 25, 'Mail', 'prop', 50),
-  nd('ks', 450, 95, 'Session key Ks', 'prop', 120), nd('ek', 560, 95, 'Encrypt Ks with PU_b', 'hi', 150)],
+  nd('ks', 400, 95, 'Session key Ks', 'prop', 120), nd('ek', 600, 95, 'Encrypt Ks with PU_b', 'hi', 150)],
   [['m', 'h'], ['h', 's'], ['s', 'z'], ['z', 'e'], ['e', 'r'], ['r', 'o'], ['ks', 'e'], ['ks', 'ek'], ['ek', 'r']], 700, 130, { label: 'PGP sender: sign, compress, encrypt, encode' });
 DIAG.ipsec = () => netSVG([
   nd('app', 350, 25, 'Application / TCP / UDP', 'prop', 190), nd('ah', 180, 95, 'AH: integrity + authentication', 'hi', 210), nd('esp', 520, 95, 'ESP: encryption (+ authentication)', 'hi', 230), nd('ip', 350, 165, 'IP layer + Security Association (SPI), IKE keys', '', 330)],
