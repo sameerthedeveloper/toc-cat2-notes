@@ -107,8 +107,8 @@ export function Topic({ t, done, onToggleDone, onPractice }) {
     <>
       <Meta t={t} />
       <h1>{t.title}</h1>
-      <Lessons id={t.id} />
       <Html html={t.body} />
+      <Lessons id={t.id} />
       <hr className="rule" />
       <h2>Exam questions</h2>
       <div className="tabs" role="group" aria-label="Filter by marks">

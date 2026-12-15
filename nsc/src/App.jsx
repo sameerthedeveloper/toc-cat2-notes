@@ -5,6 +5,8 @@ import CourseSwitch from './components/CourseSwitch.jsx';
 import Visits from './components/Visits.jsx';
 import Tutor, { useTutor } from './components/Tutor.jsx';
 import { AllView, Home, PaperView, SemView, Topic } from './components/Views.jsx';
+import ReadingPrefs, { usePrefs } from './components/ReadingPrefs.jsx';
+import PageToc from './components/PageToc.jsx';
 import { ClockChip, ClockPanel, daysToExam, useStudyClock } from './components/StudyClock.jsx';
 
 const routeOf = () => {
@@ -23,8 +25,20 @@ export default function App() {
   const topic = T.find((t) => t.id === cur);
   const clock = useStudyClock();
   const [clockOpen, setClockOpen] = useState(false);
+  const [prefs, setPrefs] = usePrefs();
+  const [prefsOpen, setPrefsOpen] = useState(false);
+  const prefsBtn = useRef(null);
+  const [announce, setAnnounce] = useState('');
+  const firstRoute = useRef(true);
   const [readPct, setReadPct] = useState(0);
   const days = daysToExam();
+
+  useEffect(() => {
+    if (firstRoute.current) { firstRoute.current = false; return; }
+    const h = document.querySelector('#view h1');
+    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); setAnnounce('Opened ' + h.textContent); }
+    window.scrollTo(0, 0);
+  }, [cur]);
 
   useEffect(() => { if (clock.mode !== 'focus' && clock.running) setClockOpen(true); }, [clock.mode]);
 
@@ -96,12 +110,12 @@ export default function App() {
 
   return (
     <>
-      <a className="skip" href="#view">Skip to content</a>
+      <a className="skip" href="#view" onClick={(e) => { e.preventDefault(); const v = document.getElementById('view'); if (v) { v.focus(); v.scrollIntoView(); } }}>Skip to content</a>
       <div className="shell">
         <aside className={'rail' + (railOpen ? ' open' : '')} aria-label="Topics">
-          <div className="brand" role="link" tabIndex={0} onClick={() => (location.hash = '#home')} onKeyDown={(e) => e.key === 'Enter' && (location.hash = '#home')}>
+          <a className="brand" href="#home">
             NSC Semester<small>CSD 3103 · Modules I–V</small>
-          </div>
+          </a>
           {days >= 0 && <div className={'exam' + (days <= 3 ? ' soon' : '')}><b>{days === 0 ? 'Exam today' : days === 1 ? '1 day' : days + ' days'}</b><span>{days === 0 ? '9:15 to 12:30. Read the question twice. All the best.' : 'to the semester exam · 16 Dec, 9:15 AM'}</span></div>}
           <div className="prog"><div className="bar"><i style={{ width: pct + '%' }} /></div><span>{done.size} of {T.length} topics done</span></div>
           <input ref={search} type="search" placeholder="Search topics and notes" aria-label="Search notes" value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -132,18 +146,24 @@ export default function App() {
             <div className="crumb">{crumb}</div>
             <ClockChip clock={clock} onOpen={() => setClockOpen(true)} />
             <CourseSwitch current="nsc" />
-            <button className="btn sm" onClick={() => setTheme(theme === 'night' ? 'day' : 'night')}>{theme === 'night' ? 'Day paper' : 'Night paper'}</button>
+            <button className="btn sm themebtn" aria-label={theme === 'night' ? 'Switch to day paper' : 'Switch to night paper'} onClick={() => setTheme(theme === 'night' ? 'day' : 'night')}><span className="tw">{theme === 'night' ? 'Day paper' : 'Night paper'}</span><span className="tg" aria-hidden="true">{theme === 'night' ? '☀' : '☾'}</span></button>
             <button className="btn sm acct-top" onClick={tutor.acctClick}>{tutor.acct.label}</button>
+            <button className="btn sm" ref={prefsBtn} onClick={() => setPrefsOpen(true)} aria-haspopup="dialog" aria-label="Reading settings"><span aria-hidden="true">Aa</span></button>
             <button className="btn pri" onClick={() => tutor.setOpen(!tutor.open)}>Ask tutor</button>
             <div className="readbar" aria-hidden="true"><i style={{ width: readPct + '%' }} /></div>
           </div>
-          <article className="sheet" id="view" key={cur}>
+          <div className="mainwrap">
+          <article className="sheet" id="view" key={cur} tabIndex={-1} aria-label="Notes">
             {cur === 'sem' ? <SemView /> : cur === 'paper' ? <PaperView /> : cur === 'all' ? <AllView /> : topic ? <Topic t={topic} done={done} onToggleDone={toggleDone} onPractice={tutor.practice} /> : <Home done={done} />}
           </article>
+          <PageToc routeKey={cur} />
+          </div>
           <footer className="foot"><Visits site="nsc" /></footer>
         </main>
       </div>
       <Tutor tutor={tutor} />
+      <ReadingPrefs prefs={prefs} setPrefs={setPrefs} open={prefsOpen} onClose={() => setPrefsOpen(false)} returnRef={prefsBtn} />
+      <div className="sr" role="status" aria-live="polite">{announce}</div>
       <ClockPanel clock={clock} open={clockOpen} onClose={() => setClockOpen(false)} />
     </>
   );
