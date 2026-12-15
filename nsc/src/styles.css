@@ -1037,3 +1037,51 @@ details.mod>summary{border-radius:var(--r-s)}
   .railfoot{position:static}
   .resume{display:none}
 }
+
+/* night sidebar fix: calm rows, blue current row (beats the old amber row tint) */
+[data-theme=night] .nav a.pr-vh,[data-theme=night] .modlist a.pr-vh,[data-theme=night] .modlist a.pr-h{background:transparent}
+[data-theme=night] .modlist a:hover{background:var(--fill)}
+[data-theme=night] .modlist a[aria-current=page],[data-theme=night] .nav a.pr-vh[aria-current=page],[data-theme=night] .nav>a[aria-current=page]{background:var(--blue);color:#001B3D}
+[data-theme=night] .nav a[aria-current=page] .prchip{color:#5A3B00}
+[data-theme=night] .nav a[aria-current=page] .ck{border-color:rgba(0,27,61,.6)}
+
+/* phone top bar: one scrolling row instead of clipping */
+@media(max-width:560px){
+  .top{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .top::-webkit-scrollbar{display:none}
+  .top>*{flex:none}
+  .top .crumb{display:none}
+}
+@media(max-width:560px){
+  .top{gap:4px;padding-left:10px;padding-right:10px}
+  .top .btn,.top .chip,.top .cswitch a,.top>*{padding-left:8px;padding-right:8px}
+  .top .btn.pri{padding-left:10px;padding-right:10px}
+}
+@media(max-width:360px){.top{flex-wrap:wrap;overflow:visible}.top .btn.pri{margin-left:auto}}
+
+/* iPhone / iOS Safari: no focus-zoom, dynamic viewport heights, notch + home-bar safe areas */
+@media(max-width:900px){
+  input,select,textarea{font-size:16px!important}
+  .ai{height:100dvh}
+  .top{padding-top:max(8px,env(safe-area-inset-top))}
+  .modlist a,.nav>a{-webkit-tap-highlight-color:transparent}
+  main{padding-bottom:env(safe-area-inset-bottom)}
+}
+html{-webkit-text-size-adjust:100%}
+
+/* phone: study clock tabs stay on one row; video controls tighter */
+@media(max-width:560px){
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);border-radius:18px}
+  .tabs button{padding-left:6px;padding-right:6px;font-size:.82rem;white-space:nowrap}
+}
+
+/* header on phones: one even row, short "Tutor" label */
+@media(max-width:560px){
+  .top{flex-wrap:nowrap!important;overflow-x:auto!important;align-items:center;gap:6px}
+  .top .btn,.top .course,.top .clockchip{height:40px;min-height:40px;padding-top:0;padding-bottom:0;display:inline-flex;align-items:center}
+  .top .course{padding-right:22px}
+  .top .lg{display:none}
+}
+@media(max-width:560px){.top .acct-top{display:none!important}}
+.top .shortlbl{display:none}
+@media(max-width:560px){.top .shortlbl{display:inline}}

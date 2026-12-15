@@ -190,7 +190,7 @@ export default function App() {
             <button className="btn sm themebtn" aria-label={theme === 'night' ? 'Switch to day paper' : 'Switch to night paper'} onClick={() => setTheme(theme === 'night' ? 'day' : 'night')}><span className="tw">{theme === 'night' ? 'Day paper' : 'Night paper'}</span><span className="tg" aria-hidden="true">{theme === 'night' ? '☀' : '☾'}</span></button>
             <button className="btn sm acct-top" onClick={tutor.acctClick}>{tutor.acct.label}</button>
             <button className="btn sm" ref={prefsBtn} onClick={() => setPrefsOpen(true)} aria-haspopup="dialog" aria-label="Reading settings"><span aria-hidden="true">Aa</span></button>
-            <button className="btn pri" onClick={() => tutor.setOpen(!tutor.open)}>Ask tutor</button>
+            <button className="btn pri" onClick={() => tutor.setOpen(!tutor.open)}><span className="lg">Ask tutor</span><span className="shortlbl">Tutor</span></button>
             <div className="readbar" aria-hidden="true"><i style={{ width: readPct + '%' }} /></div>
           </div>
           <div className="mainwrap">
