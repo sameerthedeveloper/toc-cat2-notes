@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { MODS } from '../data/content.js';
+import { SEM } from '../data/sem.js';
 import { PAPER } from '../data/paper.js';
 import { T } from '../lib.js';
 import Html from './Html.jsx';
@@ -20,10 +21,13 @@ const Meta = ({ t }) => (
 const Lessons = ({ id }) => (YT[id] ? <Vids id={id} /> : <NoVideo />);
 
 const SEQ = [
+  ['Preprocessing', 'm1-1'], ['Warehouse architecture', 'm1-2'], ['Cube schemas', 'm1-3'], ['OLAP operations', 'm1-4'], ['OLAP vs OLTP', 'm1-5'], ['Supervised vs unsupervised', 'm1-6'],
+  ['Frequent itemsets', 'm2-1'], ['Apriori', 'm2-2'], ['Rule generation', 'm2-3'], ['Interestingness', 'm2-4'], ['Improving Apriori', 'm2-5'], ['Correlation', 'm2-6'],
   ['Classification and prediction', 'm3-1'], ['Issues in classification', 'm3-2'], ['Decision trees', 'm3-3'], ['Bayesian classification', 'm3-4'], ['Rule-based classification', 'm3-5'],
   ['Backpropagation', 'm3-6'], ['Support vector machines', 'm3-7'], ['Associative classification', 'm3-8'], ['Lazy learners', 'm3-9'], ['Model evaluation', 'm3-10'], ['Accuracy and error measures', 'm3-11'],
   ['Cluster analysis', 'm4-1'], ['Types of data', 'm4-2'], ['Categories of methods', 'm4-3'], ['k-means', 'm4-4'], ['Hierarchical clustering', 'm4-5'],
-  ['Density-based clustering', 'm4-6'], ['Grid-based clustering', 'm4-7'], ['Outlier analysis', 'm4-8'], ['Exam comparisons', 'cmp-1'],
+  ['Density-based clustering', 'm4-6'], ['Grid-based clustering', 'm4-7'], ['Outlier analysis', 'm4-8'],
+  ['Spatial mining', 'm5-1'], ['Multimedia mining', 'm5-2'], ['Text mining', 'm5-3'], ['Web mining', 'm5-4'], ['Complex data', 'm5-5'], ['Applications', 'm5-6'], ['Exam comparisons', 'cmp-1'],
 ];
 
 export function Home() {
@@ -32,13 +36,13 @@ export function Home() {
     <>
       <section className="hero">
         <div className="hero-text">
-          <div className="meta"><span className="mod">CSD 3104 · CAT-2 · Modules III and IV</span></div>
-          <h1>Data mining: classification and cluster analysis</h1>
+          <div className="meta"><span className="mod">CSD 3104 · Semester end · Modules I–V</span></div>
+          <h1>Data mining and warehousing: semester notes</h1>
           <p>{T.length} topics with definition, algorithm, worked numericals and 2-, 5-, 8- and 16-mark answers. Every calculation runs here: information gain and decision trees, naive Bayes, k-nearest neighbour, backpropagation, SVM, confusion-matrix measures, k-means, hierarchical clustering, DBSCAN and outlier tests.</p>
           <div className="row hero-cta">
             <a className="btn pri" href="#m3-3" style={btnLink}>Start with decision trees</a>
             <a className="btn" href="#m4-4" style={btnLink}>Start with k-means</a>
-            <a className="btn" href="#paper" style={btnLink}>Last year’s paper</a>
+            <a className="btn" href="#sem" style={btnLink}>Semester paper, solved</a>
           </div>
         </div>
         <figure className="hero-cave">
@@ -56,16 +60,8 @@ export function Home() {
       </ol>
 
       <h2>Where the marks are</h2>
-      <table>
-        <thead><tr><th>Priority</th><th>Topics</th><th>Drill</th></tr></thead>
-        <tbody>
-          <tr><td>Very high</td><td>{vh.map((t, i) => <span key={t.id}>{i ? ', ' : ''}<a href={'#' + t.id}>{t.title}</a></span>)}</td><td>By hand: information gain and the tree, naive Bayes, k-means iterations, single-link merges, DBSCAN point types</td></tr>
-          <tr><td>High</td><td>Classification and prediction, SVM, backpropagation, model evaluation, accuracy measures, cluster analysis, categories of methods, grid-based clustering, outlier analysis</td><td>Definition, algorithm steps, formulas, one example</td></tr>
-          <tr><td>Important</td><td>Issues in classification, rule-based, associative classification, lazy learners, types of data</td><td>Definition and comparison tables</td></tr>
-        </tbody>
-      </table>
-      <div className="tip"><b>Scoring.</b> For a numerical, write the formula, show each step, and state the result in a sentence. For a 16-mark theory answer give the idea, the algorithm, a diagram or example, then strengths and weaknesses.</div>
-      <div className="tip"><b>Paper pattern.</b> October 2025 asked: supervised vs unsupervised, rule-based characteristics, prediction error measures, types of cluster data, outliers; then naive Bayes on a 5-row table, the confusion matrix, a decision tree for a healthcare table, hierarchical and grid-based clustering, outlier techniques; then kNN on height and weight, or SVM for review sentiment. Expect the same topics with different data.</div>
+      <p>{vh.map((t, i) => <span key={t.id}>{i ? ', ' : ''}<a href={'#' + t.id}>{t.title}</a></span>)}</p>
+      <div className="tip"><b>December 2025 pattern.</b> Preprocessing and OLAP (Module I), association mining (II), rule-based classification (III), DBSCAN or average-linkage clustering (IV, Part C), spatial, multimedia or text mining (V). <a href="#sem">All of it is solved here</a>.</div>
       <div className="tip"><b>Videos.</b> Every topic page opens with video lessons and so do most paper answers. Mahesh Huddar is the main source (solved examples for decision trees, naive Bayes, kNN, backpropagation, SVM, k-means, hierarchical clustering, DBSCAN, outliers); Trouble-Free covers the theory in syllabus order; a few Tamil lessons from 4G Silver Academy and other channels fill gaps, and each video shows its channel.</div>
       <div className="tip"><b>AI tutor.</b> Open "Ask tutor" (top right). It reads the topic you are on, can quiz you, write fresh numericals and mark your answer. Sign in with a free Puter account on first use.</div>
       <div className="pager">
@@ -110,6 +106,27 @@ export function Topic({ t, done, onToggleDone, onPractice }) {
           {next && <a className="btn pri" style={btnLink} href={'#' + next.id}>Next: {next.title}</a>}
         </span>
       </div>
+    </>
+  );
+}
+
+export function SemView() {
+  return (
+    <>
+      <div className="meta"><span className="mod">CSD 3104 · 9 December 2025 · 100 marks · 3 hours</span></div>
+      <h1>Semester paper, solved</h1>
+      <p>Part A is 10 two-mark questions, Part B is four either/or questions of 16 marks, Part C is one 16-mark problem. Answer all.</p>
+      {SEM.map((p) => (
+        <div key={p.part} style={{ display: 'contents' }}>
+          <h2>{p.part}</h2>
+          {p.qs.map((q) => (
+            <details key={q.n} className="qa" id={qid('s' + q.n)} open>
+              <summary><span className="mk">Q{q.n} · {q.m}</span><span>{q.q} <span className="kl">{q.kl}</span></span></summary>
+              <div className="ans"><Html html={q.a} /></div>
+            </details>
+          ))}
+        </div>
+      ))}
     </>
   );
 }
