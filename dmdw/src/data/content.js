@@ -3,6 +3,7 @@ import { T2 } from './m2.js';
 import { T5 } from './m5.js';
 import { T3 } from './m3.js';
 import { T4 } from './m4.js';
+import { MORE } from './more.js';
 
 const MODS = {
   m1: 'Module I · Introduction and data warehousing',
@@ -12,5 +13,6 @@ const MODS = {
   m5: 'Module V · Multidimensional and complex data mining',
   cmp: 'Revision · Comparisons',
 };
-const T = [...T1, ...T2, ...T3, ...T4.filter((t) => t.mod !== 'cmp'), ...T5, ...T4.filter((t) => t.mod === 'cmp')];
+const BASE = [...T1, ...T2, ...T3, ...T4.filter((t) => t.mod !== 'cmp'), ...T5, ...T4.filter((t) => t.mod === 'cmp')];
+const T = BASE.map((t) => (MORE[t.id] ? { ...t, body: t.body + MORE[t.id] } : t));
 export { MODS, T };
