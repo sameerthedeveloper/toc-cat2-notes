@@ -17,6 +17,7 @@ export default function App() {
   const [theme, setTheme] = useState(() => store.get('dmdw-theme', 'day'));
   const [query, setQuery] = useState('');
   const [railOpen, setRailOpen] = useState(false);
+  const [hidden, setHidden] = useState(() => store.get('dmdw-rail-hidden', false));
   const search = useRef(null);
   const tutor = useTutor(cur);
   const topic = T.find((t) => t.id === cur);
@@ -44,6 +45,14 @@ export default function App() {
     store.set('dmdw-theme', theme);
   }, [theme]);
 
+  useEffect(() => { store.set('dmdw-rail-hidden', hidden); }, [hidden]);
+
+  /* phones slide the sidebar in as a drawer; wider screens hide or show the column */
+  const toggleRail = () => {
+    if (matchMedia('(max-width:900px)').matches) setRailOpen((o) => !o);
+    else setHidden((h) => !h);
+  };
+
   useEffect(() => {
     document.title = (topic ? topic.title + ' · ' : cur === 'sem' ? 'Semester paper · ' : cur === 'paper' ? 'CAT-2 paper · ' : '') + 'DMDW semester notes';
     setRailOpen(false);
@@ -53,13 +62,16 @@ export default function App() {
   /* keys: j next, k previous, / search */
   useEffect(() => {
     const onKey = (e) => {
-      if (e.target.matches('input,textarea,select')) return;
+      if (e.target.matches('input,textarea,select') || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'b') toggleRail();
       const i = T.findIndex((t) => t.id === cur);
       if (e.key === 'j' && T[i + 1]) location.hash = '#' + T[i + 1].id;
       if (e.key === 'k' && T[i - 1]) location.hash = '#' + T[i - 1].id;
       if (e.key === '/') {
         e.preventDefault();
-        search.current?.focus();
+        setHidden(false);
+        if (matchMedia('(max-width:900px)').matches) setRailOpen(true);
+        setTimeout(() => search.current?.focus(), 50);
       }
     };
     addEventListener('keydown', onKey);
@@ -83,8 +95,8 @@ export default function App() {
   return (
     <>
       <a className="skip" href="#view">Skip to content</a>
-      <div className="shell">
-        <aside className={'rail' + (railOpen ? ' open' : '')} aria-label="Topics">
+      <div className={'shell' + (hidden ? ' norail' : '')}>
+        <aside id="rail" className={'rail' + (railOpen ? ' open' : '')} aria-label="Topics">
           <div className="brand" role="link" tabIndex={0} onClick={() => (location.hash = '#home')} onKeyDown={(e) => e.key === 'Enter' && (location.hash = '#home')}>
             DMDW Semester<small>CSD 3104 · Modules I–V</small>
           </div>
@@ -108,12 +120,14 @@ export default function App() {
             ))}
             {!sections.length && <p className="hint">No topic matches. Try another word.</p>}
           </nav>
-          <p className="hint">Red dot = very high priority. Keys: j next, k previous, / search.</p>
+          <p className="hint">Red dot = very high priority. Keys: j next, k previous, / search, b hide this list.</p>
         </aside>
         <div className={'scrim' + (railOpen ? ' on' : '')} onClick={() => setRailOpen(false)} />
         <main>
           <div className="top">
-            <button className="btn" id="menu" aria-label="Open topics" onClick={() => setRailOpen(true)}>Topics</button>
+            <button className="btn sm" id="menu" aria-controls="rail" onClick={toggleRail} title="Hide or show the topic list (b)">
+              <span className="m-only">Topics</span><span className="d-only">{hidden ? 'Show topics' : 'Hide topics'}</span>
+            </button>
             <div className="crumb">{crumb}</div>
             <CourseSwitch current="dmdw" />
             <button className="btn sm" onClick={() => setTheme(theme === 'night' ? 'day' : 'night')}>{theme === 'night' ? 'Day paper' : 'Night paper'}</button>

@@ -16,7 +16,8 @@ body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 var(--body
   background-size:26px 26px;background-attachment:fixed}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:3px}
-.shell{display:grid;grid-template-columns:310px minmax(0,1fr);min-height:100vh}
+.shell{--railw:310px;display:grid;grid-template-columns:310px minmax(0,1fr);min-height:100vh}
+@media(min-width:901px){.shell.norail{--railw:0px;grid-template-columns:minmax(0,1fr)}.shell.norail .rail{display:none}}
 /* sidebar */
 .rail{position:sticky;top:0;height:100vh;overflow:auto;background:var(--paper2);border-right:2px solid var(--ink);padding:22px 18px 40px;z-index:30}
 .brand{font:800 1.35rem/1.05 var(--head);letter-spacing:-.02em;margin:0 0 4px;cursor:pointer}
@@ -43,7 +44,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 [data-theme=night] .btn.pri{color:#0E1A2C}
 .btn.sm{padding:3px 9px;font-size:.8rem}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
-#menu{display:none}
+.d-only{display:inline}.m-only{display:none}
 /* sheet */
 .sheet{max-width:820px;margin:0 auto;padding:34px 28px 90px 56px;position:relative}
 .sheet::before{content:"";position:absolute;left:30px;top:0;bottom:0;width:2px;background:var(--margin);opacity:.55}
@@ -139,7 +140,7 @@ details.qa .ans{padding:6px 16px 14px}
   .rail{position:fixed;left:0;top:0;width:min(320px,88vw);transform:translateX(-102%);transition:transform .25s}
   .rail.open{transform:none}
   .scrim.on{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:25}
-  #menu{display:inline-block}
+  .d-only{display:none}.m-only{display:inline}
   .sheet{padding:24px 16px 80px 34px}.sheet::before{left:16px}
   .cell{width:30px;height:30px;font-size:.9rem}
 }
@@ -508,10 +509,10 @@ svg.net .held{font:600 11px var(--mono)}
 .vids.theater{position:relative;z-index:16}
 .vids.theater::before{content:"";position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(2px);z-index:-1;animation:fade .35s ease both}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-.vids.theater .vwatch{grid-template-columns:minmax(0,1fr);width:min(1240px,calc(100vw - 310px - 48px));margin-left:50%;transform:translateX(-50%);animation:theater .45s cubic-bezier(.2,.8,.2,1) both}
+.vids.theater .vwatch{grid-template-columns:minmax(0,1fr);width:min(1240px,calc(100vw - var(--railw) - 48px));margin-left:50%;transform:translateX(-50%);animation:theater .45s cubic-bezier(.2,.8,.2,1) both}
 @keyframes theater{from{width:100%}}
 .vids.theater .ytp{border-radius:var(--r-xl);box-shadow:0 30px 80px rgba(0,0,0,.55)}
-.vids.theater .ytscreen{aspect-ratio:auto;height:min(72vh,calc((100vw - 310px - 48px)*.5625));min-height:300px}
+.vids.theater .ytscreen{aspect-ratio:auto;height:min(72vh,calc((100vw - var(--railw) - 48px)*.5625));min-height:300px}
 .vids.theater .vinfo,.vids.theater .vnote{color:#fff}
 .vids.theater .vtitle{color:#fff}
 .vids.theater .vchan{color:rgba(255,255,255,.75)}
@@ -534,7 +535,7 @@ svg.net .held{font:600 11px var(--mono)}
 .vids.theater::before{z-index:-1}
 /* keep the sidebar above the dim layer but let the dim cover the page */
 .vids.theater .vwatch{max-width:calc(100vw - 20px)}
-@media(min-width:901px){.vids.theater .vwatch{width:min(1240px,calc(100vw - 310px - 48px))}}
+@media(min-width:901px){.vids.theater .vwatch{width:min(1240px,calc(100vw - var(--railw) - 48px))}}
 @media(max-width:900px){.vids.theater .vwatch{width:calc(100vw - 20px)}}
 
 /* sidebar fix: straight dividers; on phones/short screens the whole rail scrolls so the header cannot eat the list */
