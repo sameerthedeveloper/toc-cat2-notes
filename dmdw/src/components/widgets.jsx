@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import YtPlayer from './YtPlayer.jsx';
 import { NOEMBED, V, YT } from '../data/videos.js';
 import {
   BUYS, DIAG, agglo, backprop, bayes, binaryDis, buildTree, counts, dbscan, distMatrix, entropy, fmt, gini, kmeans, knn, metrics, outliers, splitInfo, svmCheck, treeText,
@@ -43,50 +44,69 @@ export function Vids({ id }) {
   const y = YT[id];
   const [cur, setCur] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [theater, setTheater] = useState(() => localStorage.getItem('nsc-theater') === '1');
+  const setTh = (x) => { setTheater(x); localStorage.setItem('nsc-theater', x ? '1' : '0'); };
+  useEffect(() => {
+    if (!theater || !playing) return undefined;
+    const k = (e) => { if (e.key === 'Escape') setTh(false); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [theater, playing]);
   const v = y.v[cur];
   const out = NOEMBED.has(v);
   const poster = { backgroundImage: `url(https://i.ytimg.com/vi/${v}/hqdefault.jpg)` };
   const cap = <span className="vcap">{V[v][0]}<span className="vcapch">{V[v][2]}</span></span>;
   return (
-    <div className="wg vids">
-      <h4>Video lessons</h4>
-      <div className="vplay">
-        {playing && !out ? (
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${v}?rel=0&autoplay=1`}
-            title={V[v][0]}
-            allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen"
-            allowFullScreen
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
-        ) : out ? (
-          <a className="vposter" href={`https://www.youtube.com/watch?v=${v}`} target="_blank" rel="noopener noreferrer" aria-label={`Open ${V[v][0]} on YouTube`} style={{ ...poster, textDecoration: 'none' }}>
-            <span className="vbtn">Open on YouTube</span>{cap}
-          </a>
-        ) : (
-          <button className="vposter" type="button" aria-label={`Play ${V[v][0]}`} style={poster} onClick={() => setPlaying(true)}>
-            <span className="vbtn">Play</span>{cap}
-          </button>
+    <div className={'wg vids' + (theater && playing && !out ? ' theater' : '')}>
+      <div className="vwatch">
+        <div className="vmain">
+          <div className="vplay">
+            {playing && !out ? (
+              <YtPlayer key={v} id={v} title={V[v][0]} hasPrev={cur > 0} hasNext={cur < y.v.length - 1}
+                onPrev={() => setCur(cur - 1)} onNext={() => setCur(cur + 1)} onEnded={() => { if (cur < y.v.length - 1) setCur(cur + 1); }} wide={theater} onWide={setTh} />
+            ) : out ? (
+              <a className="vposter" href={`https://www.youtube.com/watch?v=${v}`} target="_blank" rel="noopener noreferrer" aria-label={`Open ${V[v][0]} on YouTube`} style={{ ...poster, textDecoration: 'none' }}>
+                <span className="vbtn">Open on YouTube</span>
+              </a>
+            ) : (
+              <button className="vposter" type="button" aria-label={`Play ${V[v][0]}`} style={poster} onClick={() => setPlaying(true)}>
+                <span className="vbtn"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg></span>
+                <span className="vdur">{V[v][1]} min</span>
+              </button>
+            )}
+          </div>
+          <div className="vinfo" key={v}>
+            <h3 className="vtitle">{V[v][0]}</h3>
+            <p className="vchan"><span className="vav" aria-hidden="true">{V[v][2][0]}</span>{V[v][2]}<span className="vcount">Lesson {cur + 1} of {y.v.length}</span></p>
+          </div>
+          {out && <p className="vnote">The uploader has switched off embedding for this video, so it opens on YouTube.</p>}
+          {y.note && <p className="vnote">{y.note}</p>}
+          <p className="vnote">
+            {y.pl.map(([label, href]) => (
+              <span key={href}><a href={href} target="_blank" rel="noopener noreferrer">{label}</a>{' '}</span>
+            ))}
+            <a href={`https://www.youtube.com/watch?v=${v}`} target="_blank" rel="noopener noreferrer">Open this lesson on YouTube</a>
+          </p>
+        </div>
+        {y.v.length > 1 && (
+          <aside className="vside" aria-label="Playlist">
+            <h4>Up next</h4>
+            <ol className="vlist">
+              {y.v.map((vid, i) => (
+                <li key={vid}>
+                  <button type="button" className={i === cur ? 'on' : ''} aria-current={i === cur ? 'true' : undefined} onClick={() => { setCur(i); setPlaying(i === cur ? playing : true); }}>
+                    <span className="vthumb" style={{ backgroundImage: `url(https://i.ytimg.com/vi/${vid}/mqdefault.jpg)` }}>
+                      <span className="vd">{V[vid][1]} min</span>
+                      {i === cur && <span className="vnow" aria-hidden="true"><i /><i /><i /></span>}
+                    </span>
+                    <span className="vt">{V[vid][0]}<span className="vch">{V[vid][2]}</span></span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </aside>
         )}
       </div>
-      <ol className="vlist">
-        {y.v.map((vid, i) => (
-          <li key={vid}>
-            <button type="button" className={i === cur ? 'on' : ''} onClick={() => { setCur(i); setPlaying(false); }}>
-              <span className="vt">{V[vid][0]}<span className="vch">{V[vid][2]}</span></span>
-              <span className="vd">{V[vid][1]} min</span>
-            </button>
-          </li>
-        ))}
-      </ol>
-      {out && <p className="vnote">The uploader has switched off embedding for this video, so it opens on YouTube.</p>}
-      {y.note && <p className="vnote">{y.note}</p>}
-      <p className="vnote">
-        {y.pl.map(([label, href]) => (
-          <span key={href}><a href={href} target="_blank" rel="noopener noreferrer">{label}</a>{' '}</span>
-        ))}
-        <a href={`https://www.youtube.com/watch?v=${v}`} target="_blank" rel="noopener noreferrer">Open this lesson on YouTube</a>
-      </p>
     </div>
   );
 }
